@@ -1,0 +1,122 @@
+import { Callout } from 'nextra/components'
+
+# Setup & integrations
+
+API keys, admin rights, and using the phone from your other resources.
+
+## Private keys
+
+Keys, tokens and webhooks are server convars, so players never download them. Put them in `server.cfg` **before** `ensure SY_SmartPhone`.
+
+<Callout type="warning">
+Use `set`, not `setr` or `sets`: those send the value to players.
+</Callout>
+
+| Convar | Used for |
+|---|---|
+| `sy_phone_fivemanage_token` | Camera photo, video and audio uploads (FiveManage). |
+| `sy_phone_cloudflare_key_id`, `sy_phone_cloudflare_api_token` | Video calls through Cloudflare TURN. |
+| `sy_phone_coturn_username`, `sy_phone_coturn_credential` | Video calls through your own coturn server. |
+| `sy_phone_tenor_key` or `sy_phone_giphy_key` | GIF search in Messages. |
+| `sy_phone_google_key` | Google results in the Browser (with `Config.Browser.GoogleCX`). |
+| `sy_phone_log_message`, `_framez`, `_bank`, `_camera`, `_valet` | Discord webhook for each log category. |
+
+```cfg filename="server.cfg"
+set sy_phone_fivemanage_token "YOUR_FIVEMANAGE_TOKEN"
+set sy_phone_cloudflare_key_id "YOUR_KEY_ID"
+set sy_phone_cloudflare_api_token "YOUR_API_TOKEN"
+set sy_phone_tenor_key "YOUR_TENOR_KEY"
+set sy_phone_log_message "https://discord.com/api/webhooks/..."
+ensure SY_SmartPhone
+```
+
+### Local test server
+
+On a local server you can put the same values in `server/config_local.json` (ignored by git). A convar wins over the file.
+
+```json filename="server/config_local.json"
+{
+  "uploadToken": "",
+  "keyId": "",
+  "apiToken": "",
+  "coturnUsername": "",
+  "coturnCredential": "",
+  "tenorKey": "",
+  "giphyKey": "",
+  "googleKey": "",
+  "webhooks": { "message": "", "framez": "", "bank": "", "camera": "", "valet": "" }
+}
+```
+
+## Camera uploads
+
+Create a [FiveManage](https://fivemanage.com) API token with file upload access and set `sy_phone_fivemanage_token`. The Camera takes WebP photos and silent WebM videos of up to 30 seconds. Keys: Enter takes a photo or starts and stops a recording, Up flips the camera, Backspace cancels.
+
+## Video calls
+
+Video goes directly between players' browsers (WebRTC). A TURN relay carries it when they cannot connect directly, and always when `Config.VideoCall.hideIp` is on, so players never see each other's IP.
+
+| Provider | Setup |
+|---|---|
+| `cloudflare` | Free up to 1,000 GB a month. Cloudflare dashboard → Calls / Realtime → TURN Keys → Create. Set the two `sy_phone_cloudflare_*` convars. |
+| `coturn` | Your own [coturn](https://github.com/coturn/coturn) server. Set `Config.VideoCall.coturn.urls` and the two `sy_phone_coturn_*` convars (the fixed user from `turnserver.conf`). |
+| `public` | Free public servers, no setup, no guarantee. `hideIp` is ignored. |
+
+## GIFs and Google search
+
+GIFs: get a key from [Tenor](https://developers.google.com/tenor/guides/quickstart) or [Giphy](https://developers.giphy.com/dashboard/), set `Config.Gif.provider` and the matching convar.
+
+Google results in the Browser: create a Programmable Search engine, put its id in `Config.Browser.GoogleCX` and the API key in `sy_phone_google_key`. Without them, searches open `Config.Browser.SearchUrl`.
+
+## Admin rights
+
+With `Config.AdminBypassLock = true`, players with this ACE open any phone without its passcode:
+
+```cfg filename="server.cfg"
+add_ace group.admin sy_phone.admin allow
+```
+
+## Commands and keys
+
+| Command / key | What it does |
+|---|---|
+| `F1` / `/openPhone` | Opens or closes the phone (key set by `Config.OpenPhoneKey`). |
+| `/signal` | Shows or hides cell towers and coverage on the map (`Config.CellTower.command`). |
+
+## Exports
+
+### Client
+
+```lua
+-- Notification on the player's phone
+exports.SY_SmartPhone:SendNotification('Bank', 'You received $500', 'banking')
+
+-- Slide the phone up for 4 seconds
+exports.SY_SmartPhone:PeekPhone(4000)
+
+-- Battery level (0-100)
+local level = exports.SY_SmartPhone:GetBattery()
+
+-- Play a phone sound for yourself, or for players nearby too
+exports.SY_SmartPhone:PlaySound('phone_notification', 0.5)
+exports.SY_SmartPhone:PlaySoundNearby('phone_ringtone', 0.5)
+```
+
+### Server
+
+```lua
+-- Notification to a phone number, saved if the phone is off
+exports.SY_SmartPhone:SendNotification('555-1234', 'Police', 'Your fine is ready', 'bills')
+
+-- Battery of a player
+local level = exports.SY_SmartPhone:GetBattery(source)
+exports.SY_SmartPhone:SetBattery(source, 100)
+
+-- Sound for a player and the players near them
+exports.SY_SmartPhone:PlaySoundNearby(source, 'phone_notification', 0.5)
+
+-- Bill in the Bills app
+exports.SY_SmartPhone:IssueBill(identifier, 'Los Santos Police', 'Speeding', 500, os.time() + 2 * 86400, true)
+```
+
+`IssueBill(identifier, issuer, reason, amount, deadline, tax)`: `identifier` is the player's framework identifier, `amount` a whole number, `deadline` a Unix time (defaults to `Config.Billing.OverdueDate` days), `tax` adds VAT. Returns the new bill's id.

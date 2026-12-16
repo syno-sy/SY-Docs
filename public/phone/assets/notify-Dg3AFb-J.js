@@ -1,0 +1,1 @@
+function e(e,t,n){window.postMessage({action:`phoneNotification`,data:{appId:e,title:t,message:n}},`*`)}export{e as t};
