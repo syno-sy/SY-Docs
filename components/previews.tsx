@@ -16,7 +16,7 @@ export function Previews() {
       <div className={styles.glow} aria-hidden="true" />
       {shots.map((shot, i) => (
         <figure key={shot.src} className={styles.shot} style={{ '--i': i, '--offset': i - 2 } as CSSProperties}>
-          <img src={`/previews/${shot.src}`} alt={`SY SmartPhone ${shot.label}`} width={394} height={826} loading={i === 2 ? 'eager' : 'lazy'} />
+          <img src={`/previews/${shot.src}`} alt={`SY SmartPhone ${shot.label}`} width={398} height={826} loading={i === 2 ? 'eager' : 'lazy'} />
           <figcaption>{shot.label}</figcaption>
         </figure>
       ))}
