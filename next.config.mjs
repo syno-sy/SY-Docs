@@ -1,11 +1,12 @@
-import nextra from 'nextra';
+import { createMDX } from 'fumadocs-mdx/next';
 
-const withNextra = nextra({});
+const withMDX = createMDX();
 
 // Static export: `pnpm build` writes plain files to out/ for any static host.
-export default withNextra({
+export default withMDX({
   output: 'export',
   trailingSlash: true, // pages as folder/index.html, which every static host serves
+  reactStrictMode: true,
   images: { unoptimized: true },
   // Static hosts serve /phone/ from public/phone/index.html; the dev server needs telling.
   ...(process.env.NODE_ENV === 'development' && {

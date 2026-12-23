@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* Brand colour #fd366e. On white it is too light for link text, so light mode uses a deeper shade.
+   Text on primary backgrounds is near-black: about 6:1 on #fd366e, where white is about 3:1. */
+@theme {
+  --color-fd-primary: hsl(343, 90%, 44%);
+  --color-fd-primary-foreground: #fff;
+  --color-fd-ring: #fd366e;
+}
+
+.dark {
+  --color-fd-primary: #fd366e;
+  --color-fd-primary-foreground: #1a0610;
+  --color-fd-ring: #fd366e;
+}
+
+/* A faint grid with a pink wash at the top, behind every page. */
+body {
+  background-image:
+    radial-gradient(circle at 25% 0, rgb(253 54 110 / 0.1), transparent 35%),
+    linear-gradient(#16161608 1px, transparent 1px),
+    linear-gradient(90deg, #16161608 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(circle at 25% 0, rgb(253 54 110 / 0.08), transparent 35%),
+    linear-gradient(#61616108 1px, transparent 1px),
+    linear-gradient(90deg, #61616108 1px, transparent 1px);
+}

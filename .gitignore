@@ -7,7 +7,6 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
-public/_pagefind/
 
 # Logs
 npm-debug.log*

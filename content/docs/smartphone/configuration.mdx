@@ -1,0 +1,113 @@
+---
+title: Configuration
+---
+
+Every setting is in `config/Config.lua`. Restart the resource after a change.
+
+<Callout type="warning">
+Every player downloads `Config.lua`. Never put an API key, token, password or webhook in it: those are server convars, see [Setup](/docs/smartphone/setup).
+</Callout>
+
+The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `config/AppStore.json`. The interface is built from them, so rebuild after changing them.
+
+## General
+
+| Option | Default | What it does |
+|---|---|---|
+| `Framework` | `'esx'` | `esx`, `qbcore` or `qbox`. |
+| `Locale` | `'en'` | Language file in `locales/`. |
+| `Currency` | `'$'` | Shown before every amount (Banking, Bills, Valet, wallet widget). |
+| `OpenPhoneKey` | `'F1'` | Key that opens and closes the phone. Players can rebind it in the game's key settings. |
+| `DisabledApps` | `{}` | App ids to hide, for example `{ 'valet', 'browser' }`. |
+| `DefaultProfilePhoto` | app_details/default.png | Avatar for contacts and players without a photo. |
+| `DefaultBannerPhoto` | backgrounds/b7.png | Banner behind Framez profiles. |
+
+## Phone item and inventory
+
+| Option | Default | What it does |
+|---|---|---|
+| `Inventory` | `'auto'` | `auto`, `ox_inventory`, `codem-inventoryv2`, `qs-inventory`, `codem-inventory`, `tgiann-inventory`, `qb-inventory` or `framework`. |
+| `InventoryImages` | `''` | Item picture link with `%s` for the item name. Empty: the inventory's own image folder. |
+| `ItemName` | `'phone'` | Item that is the phone. |
+| `ItemRequired` | `false` | Players need the item to open the phone. |
+| `UniquePhone` | `true` | With `ItemRequired`: the first player to use a phone item owns it. |
+| `AllowStolenPhones` | `true` | Another player can still use a phone item owned by someone else. |
+| `PhoneCases` | off | `enable`, a `default` colour, and `items` mapping item names to case colours. |
+
+## Phone numbers
+
+| Option | Default | What it does |
+|---|---|---|
+| `PhoneNumberPrefix` | 591 – 599 | One of these starts each new number. |
+| `PhoneFormatType` | `'standard'` | Entry of `PhoneNumberFormats` to use: `standard` 555-4545, `extended` 555-444-5887, `double` 555-00-4486, `american` (555) 444-5887. |
+| `PhoneNumberColumn` | `'phone_number'` | ESX: column on `users` that holds the number. |
+| `PhoneNumberMaxTries` | `50` | Attempts to find an unused number. |
+
+## Security
+
+| Option | Default | What it does |
+|---|---|---|
+| `FacePass` | `true` | Players with a PIN can turn on Face Pass. |
+| `NoMaskDrawables` | `0` | Mask drawables that still allow Face Pass, per freemode model. |
+| `SecurityAnswer` | first pet | Question asked when setting a passcode, used to reset it. |
+| `AdminBypassLock` | `false` | Players with the `sy_phone.admin` ACE open any phone without its passcode. |
+| `Domain` | `'@sy.com'` | Ending of in-game account e-mail addresses. |
+
+## Calls and sound
+
+| Option | Default | What it does |
+|---|---|---|
+| `VoiceSettings.VoiceScript` | `'auto'` | `auto`, `pma`, `salty`, `toko` or `mumble`. Muting one caller and speaker volume need pma-voice or mumble-voip. |
+| `Voicemail` | on, 60 s | `Enabled` and `MaxSeconds` per message. |
+| `VideoCall` | cloudflare | `provider`: `cloudflare`, `coturn` or `public`. `hideIp` always relays video so players never see each other's IP. See [Video calls](/docs/smartphone/setup#video-calls). |
+| `Sounds` | 0.5 / 0.25 | Volume of your own ringtone and the dial tone. |
+| `CustomMp3` | `true` | Players can add ringtones from https MP3 links. |
+| `Notifications` | on | Nearby ringing: `MaxDistance`, volume share and cap, ducking during calls, muffling in vehicles (`LowpassCutoff`), left/right panning. |
+
+## Camera and uploads
+
+| Option | Default | What it does |
+|---|---|---|
+| `CameraFreeze` | on, key X | Freeze the camera in place to take a photo from a distance (`MaxDistance`, `MaxTime`). |
+| `CameraRoll` | on, Z / C | Keys that rotate the camera. |
+| `CameraFilters` | 8 filters | Label, timecycle modifier and strength of each filter. |
+| `Upload` | FiveManage | Size limits per type, link lifetime, timeout and cooldown. The token is a convar. |
+
+## Battery and signal
+
+| Option | Default | What it does |
+|---|---|---|
+| `BatterySystem` | on | Drain rate and interval, charging in vehicles, and the power bank item and its charge rate. |
+| `CellTower.enable` | `true` | Signal bars from distance to the nearest tower. Off: full bars everywhere. |
+| `CellTower.bars` | 160 / 280 / 500 / 800 m | Maximum tower distance for 4, 3, 2 and 1 bars. |
+| `CellTower.apps` | phone 1, message 2… | Fewest bars each app needs to reach the server. |
+| `CellTower.deadZones` | subways, tunnels | Interiors (`mlo`) or spheres that take bars away. |
+| `CellTower.towers` | ~110 positions | Tower positions. |
+| `CellTower.command` | `'signal'` | Command that shows towers and coverage on the map. `false` turns it off. |
+| `CellTower.debug` | `false` | Prints interior origins, for adding new dead zones. |
+
+## Apps
+
+| Option | What it does |
+|---|---|
+| `Bank.TransferLimits` | Daily (5,000) and weekly (25,000) transfer limits. |
+| `Billing` | Overdue days, instalments, tax rate, jobs without tax, job commissions, and vehicle and property taxes. |
+| `Valet` | `GarageScript`, whether a valet NPC drives the car, server-side spawning, delivery fee and VAT. |
+| `Events` | Who may create events, word filter, automatic deletion of past events and reminders. |
+| `Calendar` | Entry and text limits, word filter, reminder choices and colours. |
+| `Clock` | Maximum alarms, snooze minutes and ring length. |
+| `Health` | Step goal, stride lengths and hunger / thirst / health alerts. |
+| `Weather` | City and county names, default unit, sunrise and sunset. |
+| `Browser` | Search URL, Google search engine id, tabs, history, allowed and blocked domains, bookmarks. |
+| `Maps.FriendLocationSharing` | Players can send their location to friends. |
+| `Gif` | GIF picker in Messages: `tenor` or `giphy`, results per search. |
+| `Home` | `enable`: a housing resource is installed, so Bills can charge property tax. |
+
+## Moderation and logs
+
+| Option | What it does |
+|---|---|
+| `BlackWords` | Words refused in Messages, Framez, Events and Calendar. |
+| `FilterText` | Which apps use the word filter. |
+| `DiscordLogs` | Turns logging on per category (message, framez, bank, camera, valet). Webhooks are convars. |
+| `Cleanup` | Deletes old notifications and voicemails after a number of days. |

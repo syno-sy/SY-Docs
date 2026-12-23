@@ -1,0 +1,117 @@
+---
+title: Installation
+---
+
+From download to a working phone in game.
+
+## Requirements
+
+| Resource | Needed | Notes |
+|---|---|---|
+| `ox_lib` | Required | Callbacks, commands and shared helpers. |
+| `oxmysql` | Required | All phone data is stored in MySQL / MariaDB. |
+| Framework | Required | ESX, QBCore or Qbox. |
+| Inventory | Optional | ox_inventory, qb-inventory, qs-inventory, codem-inventory, codem-inventoryv2, tgiann-inventory or the framework's own. Found automatically. |
+| Voice | Optional | pma-voice, mumble-voip, saltychat or tokovoip for calls. Found automatically. |
+| Garage | Optional | For the Valet app: jg-advancedgarages, cd_garage, qs-advancedgarages, okokGarage, op-garages, qb-garages, esx_garage or the framework's vehicle table. |
+
+## Steps
+
+<Steps>
+<Step>
+
+### Add the files
+
+Put the `SY_SmartPhone` folder in your server's `resources` folder. Keep the folder name: other resources call its exports by that name.
+
+<Callout>
+The release already contains the built interface in `web/build`. Only build it yourself if you downloaded the source (see [Building from source](#building-from-source)).
+</Callout>
+
+</Step>
+<Step>
+
+### Edit server.cfg
+
+Start the phone after its dependencies, your framework, inventory and voice resource:
+
+```ini title="server.cfg"
+ensure ox_lib
+ensure oxmysql
+ensure es_extended          # or qb-core / qbx_core
+ensure ox_inventory         # your inventory
+ensure pma-voice            # your voice resource
+
+# Private keys go here, before the phone starts (see Setup)
+set sy_phone_fivemanage_token "YOUR_TOKEN"
+
+ensure SY_SmartPhone
+```
+
+</Step>
+<Step>
+
+### Choose your framework
+
+Open `config/Config.lua` and set:
+
+```lua title="config/Config.lua"
+Config.Framework = 'esx' -- esx, qbcore, qbox
+```
+
+</Step>
+<Step>
+
+### Add the phone item
+
+Players need a `phone` item (the name is `Config.ItemName`) when `Config.ItemRequired` is on. A `powerbank` item charges the battery. Example for ox_inventory:
+
+```lua title="ox_inventory/data/items.lua"
+['phone'] = {
+    label = 'Phone',
+    weight = 190,
+    stack = false,
+    consume = 0,
+},
+['powerbank'] = {
+    label = 'Power bank',
+    weight = 200,
+},
+```
+
+For phone cases, add one item per colour listed in `Config.PhoneCases.items` (for example `black_phone`, `white_phone`) and set `Config.PhoneCases.enable = true`.
+
+</Step>
+<Step>
+
+### Database
+
+No SQL file to import. On first start the phone creates its own tables (all named `sy_…`) and adds any missing columns after an update. The database user that oxmysql uses needs the `CREATE` and `ALTER` rights.
+
+On ESX, an existing phone number column on `users` is read from `Config.PhoneNumberColumn` (default `phone_number`).
+
+</Step>
+<Step>
+
+### Start and test
+
+Restart the server, join, and press `F1` (`Config.OpenPhoneKey`) or use the `/openPhone` command. The first start shows the phone's setup screens.
+
+</Step>
+</Steps>
+
+## Building from source
+
+Only needed if you change the interface or downloaded the source code. Install [Node.js](https://nodejs.org) 20.19 or newer and [pnpm](https://pnpm.io), then:
+
+```sh
+cd SY_SmartPhone/web
+pnpm install
+pnpm build
+```
+
+This writes `web/build`, which the resource loads. `pnpm dev` starts a browser preview with sample data on `http://localhost:4444`.
+
+<Callout type="warning">
+Changes to `config/DefaultPhoneData.json` or `config/AppStore.json` need a new build, because the interface is built from them.
+</Callout>

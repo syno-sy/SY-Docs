@@ -1,0 +1,5 @@
+{
+  "title": "SY SmartPhone",
+  "defaultOpen": true,
+  "pages": ["installation", "configuration", "setup", "demo"]
+}

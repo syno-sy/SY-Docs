@@ -1,9 +1,18 @@
-# SY SmartPhone docs
+# SY Docs
 
-Documentation for the SY_SmartPhone FiveM resource, built with [Nextra](https://nextra.site) (Next.js), with a live demo of the phone.
+Documentation for SY FiveM resources, built with [Fumadocs](https://fumadocs.dev) (Next.js). SY SmartPhone comes with a live demo of the phone.
 
-- `app/**/page.mdx`: the pages; `app/_meta.js` sets their order in the sidebar
-- `public/phone/`: the phone UI built with sample data, shown on the Live demo page
+- `app/(home)/page.tsx`: the landing page; `content/docs/index.mdx`: the docs index that lists every resource
+- `content/docs/<resource>/`: one folder per resource, shown as its own section in the sidebar
+- `lib/resources.ts`: the resource cards on the landing page and docs index
+- `app/global.css`: the theme, primary colour #fd366e
+- `public/phone/`: the phone UI built with sample data, shown on the SmartPhone Live demo page
+
+## Add a resource
+
+1. Create `content/docs/<resource>/index.mdx` (its overview) and the other pages beside it, with a `meta.json` for their title and sidebar order.
+2. Add the folder to `pages` in `content/docs/meta.json`.
+3. Add a card to `lib/resources.ts`.
 
 ## Develop
 
@@ -26,7 +35,7 @@ Upload `out/` to any static host (GitHub Pages, Netlify, Cloudflare Pages).
 From `SY_SmartPhone/web` (PowerShell):
 
 ```
-$env:NODE_ENV='development'; pnpm exec vite build --mode development --outDir C:/Users/sachu/Github/SY/SY_SmartPhone-docs/public/phone --emptyOutDir
+$env:NODE_ENV='development'; pnpm exec vite build --mode development --outDir C:/Users/sachu/Github/SY/SY-Docs/public/phone --emptyOutDir
 ```
 
 Development mode keeps the sample data and the simulator panel that a normal build leaves out.
