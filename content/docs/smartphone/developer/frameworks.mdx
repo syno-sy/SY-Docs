@@ -49,8 +49,8 @@ Server-side `Framework.*` functions and what each calls per framework:
 
 ## Money and society accounts
 
-- Bills and Jobby pay businesses through `esx_addonaccount` (ESX), a `qb-banking` job account (QBCore and Qbox) or `Renewed-Banking`. `Config.Jobby.SocietyResource` pins one; `auto` tries the framework default first.
-- `Config.Jobby.VaultProvider = 'billing'` keeps business money in the phone's own ledger; `society` uses the external balance.
+- Bills and Job pay businesses through `esx_addonaccount` (ESX), a `qb-banking` job account (QBCore and Qbox) or `Renewed-Banking`. `Config.Job.SocietyResource` pins one; `auto` tries the framework default first.
+- `Config.Job.VaultProvider = 'billing'` keeps business money in the phone's own ledger; `society` uses the external balance.
 - Offline credits update the framework's saved JSON and need exactly one matching row. A framework debit and a database write can't share one transaction, so test failure refunds on disposable accounts.
 
 ## Handsets that change hands

@@ -12,7 +12,7 @@ Every player downloads the files in `config/`. Never put an API key, token, pass
 |---|---|
 | `Config.lua` | Framework, inventory, phone models, permissions, housing and disabled apps. Loads first. |
 | `Phone.lua` | Device ownership, accounts, number formats, profile images, Face Pass and battery. |
-| `Apps.lua` | Jobby, Services, Clock, Health, Browser, Weather, Events, Calendar, Maps and Cards. |
+| `Apps.lua` | Job, Services, Clock, Health, Browser, Weather, Events, Calendar, Maps and Cards. |
 | `Social.lua` | Fetch, Shade, Huddle, Chirp and News. |
 | `Valet.lua` | Garage integration, delivery and fees. |
 | `Bank.lua` | Transfer limits. |
@@ -68,7 +68,7 @@ The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `
 
 | Option | What it does |
 |---|---|
-| `Jobby` | The society account resource (`esx_addonaccount`, `qb-banking` or `Renewed-Banking`), the vault (`billing` or `society`), and whether bosses may recruit, manage, use the vault or manage offline staff. `DisabledJobs` hides jobs. |
+| `Job` | The society account resource (`esx_addonaccount`, `qb-banking` or `Renewed-Banking`), the vault (`billing` or `society`), and whether bosses may recruit, manage, use the vault or manage offline staff. `DisabledJobs` hides jobs. |
 | `Services` | The businesses in the Services app: job name, display name, category, icon, colour and map position. |
 | `Clock` | Maximum alarms (20), snooze minutes (9) and ring length (60 s). |
 | `Health` | Step goal (6,000), stride lengths and hunger / thirst / health alerts. |
@@ -126,7 +126,7 @@ The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `
 | `Cleanup` | Deletes old notifications (30 days) and voicemails (off) on a timer. `0` keeps them. |
 | `DiscordLogs` | Turns logging on per category: `message`, `framez`, `sparkd`, `chirp`, `shade`, `huddle`, `bank`, `camera`, `valet`, `news`. Webhooks are convars. |
 | `BlackWords` | Words refused by the word filter. |
-| `FilterText` | Which apps use the word filter: Jobby, Events, Calendar, Messages, Mail, Services, Framez, Sparkd, Chirp, Shade, Huddle, Fetch and News. |
+| `FilterText` | Which apps use the word filter: Job, Events, Calendar, Messages, Mail, Services, Framez, Sparkd, Chirp, Shade, Huddle, Fetch and News. |
 
 ## CellTower.lua
 
