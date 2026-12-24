@@ -2,69 +2,103 @@
 title: Configuration
 ---
 
-Every setting is in `config/Config.lua`. Restart the resource after a change.
+The settings are split across the files in `config/`, which load in the order below. Restart the resource after a change.
 
 <Callout type="warning">
-Every player downloads `Config.lua`. Never put an API key, token, password or webhook in it: those are server convars, see [Setup](/docs/smartphone/setup).
+Every player downloads the files in `config/`. Never put an API key, token, password or webhook in them: those are server convars, see [Setup](/docs/smartphone/setup).
 </Callout>
 
-The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `config/AppStore.json`. The interface is built from them, so rebuild after changing them.
+| File | Settings |
+|---|---|
+| `Config.lua` | Framework, inventory, phone models, permissions, housing and disabled apps. Loads first. |
+| `Phone.lua` | Device ownership, accounts, number formats, profile images, Face Pass and battery. |
+| `Apps.lua` | Jobby, Services, Clock, Health, Browser, Weather, Events, Calendar, Maps and Cards. |
+| `Social.lua` | Fetch, Shade, Huddle, Chirp and News. |
+| `Valet.lua` | Garage integration, delivery and fees. |
+| `Bank.lua` | Transfer limits. |
+| `Billing.lua` | Invoices, VAT, commissions and recurring taxes. |
+| `Media.lua` | Camera, uploads, video calls, voicemail, GIFs and music. |
+| `Notifications.lua` | Nearby ringing, custom ringtones and sound volumes. |
+| `Maintenance.lua` | Data cleanup and Discord logs. |
+| `Moderation.lua` | Word filter and the apps that use it. |
+| `CellTower.lua` | Signal strength, dead zones and tower positions. |
 
-## General
+The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `config/AppStore.json`. The interface is built from them, so rebuild after changing them, or after changing the default avatar or number format in `Phone.lua`.
+
+## Config.lua
 
 | Option | Default | What it does |
 |---|---|---|
 | `Framework` | `'esx'` | `esx`, `qbcore` or `qbox`. |
-| `Locale` | `'en'` | Language file in `locales/`. |
+| `Locale` | `'en'` | `en`, `es`, `fr`, `de`, `bs`, `hu`, `pt-br` or `sv` (files in `locales/`). Players can change it in Settings > Language. |
 | `Currency` | `'$'` | Shown before every amount (Banking, Bills, Valet, wallet widget). |
-| `OpenPhoneKey` | `'F1'` | Key that opens and closes the phone. Players can rebind it in the game's key settings. |
-| `DisabledApps` | `{}` | App ids to hide, for example `{ 'valet', 'browser' }`. |
-| `DefaultProfilePhoto` | app_details/default.png | Avatar for contacts and players without a photo. |
-| `DefaultBannerPhoto` | backgrounds/b7.png | Banner behind Framez profiles. |
-
-## Phone item and inventory
-
-| Option | Default | What it does |
-|---|---|---|
 | `Inventory` | `'auto'` | `auto`, `ox_inventory`, `codem-inventoryv2`, `qs-inventory`, `codem-inventory`, `tgiann-inventory`, `qb-inventory` or `framework`. |
 | `InventoryImages` | `''` | Item picture link with `%s` for the item name. Empty: the inventory's own image folder. |
 | `ItemName` | `'phone'` | Item that is the phone. |
-| `ItemRequired` | `false` | Players need the item to open the phone. |
-| `UniquePhone` | `true` | With `ItemRequired`: the first player to use a phone item owns it. |
-| `AllowStolenPhones` | `true` | Another player can still use a phone item owned by someone else. |
-| `PhoneCases` | off | `enable`, a `default` colour, and `items` mapping item names to case colours. |
+| `VoiceSettings.VoiceScript` | `'auto'` | `auto`, `pma`, `salty`, `toko` or `mumble`. Muting one caller and speaker volume need pma-voice or mumble-voip. |
+| `PhoneCases` | on, black | `enable`, a `default` colour, and `items` mapping item names to case colours. |
+| `PhoneProps` | `sy_phone` | The phone model in the player's hand (from `SY_Assets`), its `offset` and `rotation`, and one model per case colour. A missing model falls back to the GTA phone. `tune = true` enables `/phoneprop` to position it. |
+| `OpenPhoneKey` | `'F1'` | Key that opens and closes the phone. Players can rebind it in the game's key settings. |
+| `FrameworkAdmin` | all on | Permissions that framework admins get without an ACE grant. See [Permissions](/docs/smartphone/setup#permissions). |
+| `Home` | on, `auto` | A housing resource is installed (Homes app, property tax). `provider` pins one when several run. |
+| `HomePassword` | `''` | Digits of the passcode a new phone starts with. Empty: no passcode. |
+| `DisabledApps` | `{}` | App ids to hide, for example `{ 'valet', 'browser' }`. |
 
-## Phone numbers
+## Phone.lua
 
 | Option | Default | What it does |
 |---|---|---|
+| `ItemRequired` | `true` | Players need the phone item to open the phone. |
+| `UniquePhone` | `true` | With `ItemRequired`: the first player to use a phone item owns it. |
+| `AllowStolenPhones` | `true` | Another player can still use a phone item owned by someone else. |
+| `Domain` | `'@sy.com'` | Ending of in-game account e-mail addresses. |
+| `SecurityAnswer` | first pet | Question asked when setting a passcode, used to reset it. |
 | `PhoneNumberPrefix` | 591 – 599 | One of these starts each new number. |
 | `PhoneFormatType` | `'standard'` | Entry of `PhoneNumberFormats` to use: `standard` 555-4545, `extended` 555-444-5887, `double` 555-00-4486, `american` (555) 444-5887. |
 | `PhoneNumberColumn` | `'phone_number'` | ESX: column on `users` that holds the number. |
 | `PhoneNumberMaxTries` | `50` | Attempts to find an unused number. |
-
-## Security
-
-| Option | Default | What it does |
-|---|---|---|
+| `DefaultProfilePhoto` | avatar link | Avatar for contacts and players without a photo. |
+| `DefaultBannerPhoto` | `sy_aurora.webp` | Banner behind Framez profiles. |
 | `FacePass` | `true` | Players with a PIN can turn on Face Pass. |
-| `NoMaskDrawables` | `0` | Mask drawables that still allow Face Pass, per freemode model. |
-| `SecurityAnswer` | first pet | Question asked when setting a passcode, used to reset it. |
 | `AdminBypassLock` | `false` | Players with the `sy_phone.admin` ACE open any phone without its passcode. |
-| `Domain` | `'@sy.com'` | Ending of in-game account e-mail addresses. |
+| `NoMaskDrawables` | `0` | Mask drawables that still allow Face Pass, per freemode model. |
+| `BatterySystem` | on | Drain rate and interval, charging in vehicles, and the power bank item (`powerbank`) and its charge rate. |
 
-## Calls and sound
+## Apps.lua
 
-| Option | Default | What it does |
-|---|---|---|
-| `VoiceSettings.VoiceScript` | `'auto'` | `auto`, `pma`, `salty`, `toko` or `mumble`. Muting one caller and speaker volume need pma-voice or mumble-voip. |
-| `Voicemail` | on, 60 s | `Enabled` and `MaxSeconds` per message. |
-| `VideoCall` | cloudflare | `provider`: `cloudflare`, `coturn` or `public`. `hideIp` always relays video so players never see each other's IP. See [Video calls](/docs/smartphone/setup#video-calls). |
-| `Sounds` | 0.5 / 0.25 | Volume of your own ringtone and the dial tone. |
-| `CustomMp3` | `true` | Players can add ringtones from https MP3 links. |
-| `Notifications` | on | Nearby ringing: `MaxDistance`, volume share and cap, ducking during calls, muffling in vehicles (`LowpassCutoff`), left/right panning. |
+| Option | What it does |
+|---|---|
+| `Jobby` | The society account resource (`esx_addonaccount`, `qb-banking` or `Renewed-Banking`), the vault (`billing` or `society`), and whether bosses may recruit, manage, use the vault or manage offline staff. `DisabledJobs` hides jobs. |
+| `Services` | The businesses in the Services app: job name, display name, category, icon, colour and map position. |
+| `Clock` | Maximum alarms (20), snooze minutes (9) and ring length (60 s). |
+| `Health` | Step goal (6,000), stride lengths and hunger / thirst / health alerts. |
+| `Browser` | Search URL, Google search engine id, tabs, history, allowed and blocked domains, bookmarks. `ProbeSites` checks a site can be shown before opening it. |
+| `Weather` | City and county names, default unit, sunrise and sunset. |
+| `Events` | Who may create events, word filter, automatic deletion of past events and reminders. |
+| `Calendar` | Entry and text limits, word filter, reminder choices and colours. |
+| `Maps.FriendLocationSharing` | Players can send their location to friends. |
+| `Cards` | Wallet on or off, and the most tickets and coupons (50) one character can hold. |
 
-## Camera and uploads
+## Social.lua
+
+| Option | What it does |
+|---|---|
+| `Fetch` | Buy-and-sell posts: post fee (500) plus VAT, categories, photos per post, cooldown, and days before a post expires (7). |
+| `Shade` | Anonymous rooms: rooms per phone (20) and message length (500). |
+| `Huddle` | Community servers: servers per account (25), channels (20) and roles (10) per server, message length (1,000). |
+| `Chirp` | Post length (280), accounts per phone (3) and how long a password reset code lasts (10 min). Verified badges need the `chirp.verify` ACE. |
+| `News` | Jobs that publish (`reporter`), whether admins can publish too, photos per article, and the minutes between two breaking alerts. |
+
+## Valet.lua, Bank.lua and Billing.lua
+
+| Option | What it does |
+|---|---|
+| `Valet.GarageScript` | `auto`, `jg-advancedgarages`, `cd_garage`, `qs-advancedgarages`, `okokGarage`, `op-garages`, `qb-garages`, `esx_garage` or `default` (the framework's vehicle table). |
+| `Valet` | Whether a valet NPC drives the car, server-side spawning, delivery fee (2,500), return fee (1,000) and VAT. |
+| `Bank.TransferLimits` | Daily (5,000) and weekly (25,000) transfer limits. |
+| `Billing` | Overdue days, instalments, tax rate, jobs without tax, job commissions, and vehicle and property taxes. |
+
+## Media.lua
 
 | Option | Default | What it does |
 |---|---|---|
@@ -72,42 +106,36 @@ The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `
 | `CameraRoll` | on, Z / C | Keys that rotate the camera. |
 | `CameraFilters` | 8 filters | Label, timecycle modifier and strength of each filter. |
 | `Upload` | FiveManage | Size limits per type, link lifetime, timeout and cooldown. The token is a convar. |
+| `VideoCall` | cloudflare | `provider`: `cloudflare`, `coturn` or `public`. `hideIp` always relays video so players never see each other's IP. See [Video calls](/docs/smartphone/setup#video-calls). |
+| `Voicemail` | on, 60 s | `Enabled` and `MaxSeconds` per message. |
+| `Gif` | tenor, 24 | GIF picker in Messages: `tenor` or `giphy`, results per search. |
+| `Music` | on, 8 m | Speaker range, playlist size, window and spatial effects (muffling, reverb, Doppler), the audio hosts other players may hear (`SpeakerHosts`) and whether YouTube songs play on Speaker. |
 
-## Battery and signal
+## Notifications.lua
 
 | Option | Default | What it does |
 |---|---|---|
-| `BatterySystem` | on | Drain rate and interval, charging in vehicles, and the power bank item and its charge rate. |
-| `CellTower.enable` | `true` | Signal bars from distance to the nearest tower. Off: full bars everywhere. |
-| `CellTower.bars` | 160 / 280 / 500 / 800 m | Maximum tower distance for 4, 3, 2 and 1 bars. |
-| `CellTower.apps` | phone 1, message 2… | Fewest bars each app needs to reach the server. |
-| `CellTower.deadZones` | subways, tunnels | Interiors (`mlo`) or spheres that take bars away. |
-| `CellTower.towers` | ~110 positions | Tower positions. |
-| `CellTower.command` | `'signal'` | Command that shows towers and coverage on the map. `false` turns it off. |
-| `CellTower.debug` | `false` | Prints interior origins, for adding new dead zones. |
+| `Notifications` | on, 10 m | Nearby ringing: `MaxDistance`, volume share and cap, ducking during calls, muffling in vehicles (`LowpassCutoff`), left/right panning. |
+| `CustomMp3` | `true` | Players can add ringtones from https MP3 links (Settings > Ringtones). |
+| `Sounds` | 0.5 / 0.25 | Volume of your own ringtone and the dial tone. |
 
-## Apps
+## Maintenance.lua and Moderation.lua
 
 | Option | What it does |
 |---|---|
-| `Bank.TransferLimits` | Daily (5,000) and weekly (25,000) transfer limits. |
-| `Billing` | Overdue days, instalments, tax rate, jobs without tax, job commissions, and vehicle and property taxes. |
-| `Valet` | `GarageScript`, whether a valet NPC drives the car, server-side spawning, delivery fee and VAT. |
-| `Events` | Who may create events, word filter, automatic deletion of past events and reminders. |
-| `Calendar` | Entry and text limits, word filter, reminder choices and colours. |
-| `Clock` | Maximum alarms, snooze minutes and ring length. |
-| `Health` | Step goal, stride lengths and hunger / thirst / health alerts. |
-| `Weather` | City and county names, default unit, sunrise and sunset. |
-| `Browser` | Search URL, Google search engine id, tabs, history, allowed and blocked domains, bookmarks. |
-| `Maps.FriendLocationSharing` | Players can send their location to friends. |
-| `Gif` | GIF picker in Messages: `tenor` or `giphy`, results per search. |
-| `Home` | `enable`: a housing resource is installed, so Bills can charge property tax. |
+| `Cleanup` | Deletes old notifications (30 days) and voicemails (off) on a timer. `0` keeps them. |
+| `DiscordLogs` | Turns logging on per category: `message`, `framez`, `sparkd`, `chirp`, `shade`, `huddle`, `bank`, `camera`, `valet`, `news`. Webhooks are convars. |
+| `BlackWords` | Words refused by the word filter. |
+| `FilterText` | Which apps use the word filter: Jobby, Events, Calendar, Messages, Mail, Services, Framez, Sparkd, Chirp, Shade, Huddle, Fetch and News. |
 
-## Moderation and logs
+## CellTower.lua
 
-| Option | What it does |
-|---|---|
-| `BlackWords` | Words refused in Messages, Framez, Events and Calendar. |
-| `FilterText` | Which apps use the word filter. |
-| `DiscordLogs` | Turns logging on per category (message, framez, bank, camera, valet). Webhooks are convars. |
-| `Cleanup` | Deletes old notifications and voicemails after a number of days. |
+| Option | Default | What it does |
+|---|---|---|
+| `enable` | `true` | Signal bars from distance to the nearest tower. Off: full bars everywhere. |
+| `bars` | 160 / 280 / 500 / 800 m | Maximum tower distance for 4, 3, 2 and 1 bars. |
+| `apps` | phone 1, message 2… | Fewest bars each app needs to reach the server. |
+| `deadZones` | subways, tunnels | Interiors (`mlo`) or spheres that take bars away. |
+| `towers` | ~110 positions | Tower positions. |
+| `command` | `'signal'` | Command that shows towers and coverage on the map. `false` turns it off. |
+| `debug` | `false` | Prints interior origins, for adding new dead zones. |

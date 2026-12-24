@@ -1,0 +1,96 @@
+---
+title: Frameworks and bridges
+description: How the phone supports ESX, QBCore and Qbox, and the inventories, garages, housing and voice resources around them.
+---
+
+App code never calls ESX, QBCore or Qbox directly. It calls:
+
+- `Framework.*` (`modules/Frameworks/common.lua`) for the character, identity, job, money, admin check and offline players;
+- `SySmartPhone.GetPhoneBySource`, `SySmartPhone.GetPlayerName` and the other wrappers in `server/functions.lua`;
+- `PhoneInventory`, `PhoneGarage`, `PhoneVoice`, `PhoneWeather` and `HousingService` for third-party resources.
+
+To support something new, extend the adapter or bridge, not the app. Test every framework path you touch, or say in your pull request which ones are untested. `FRAMEWORKS.md` in the resource keeps the full checklist per feature.
+
+**Identity:** data is keyed by the character id (`Framework.GetCharacterId`) or by the phone number (`GetOwnPhoneKey`), never by the player's license alone, so two characters on one account stay apart.
+
+## The three frameworks
+
+All three adapters load; only the one named in `Config.Framework` activates.
+
+| Selector | Resource | Adapter | Docs |
+|---|---|---|---|
+| `esx` | `es_extended` | `modules/Frameworks/esx/server.lua` | [ESX](https://docs.esx-framework.org/en) |
+| `qbcore` | `qb-core` | `modules/Frameworks/qbcore/server.lua` | [QBCore](https://qbcore.net/docs) |
+| `qbox` | `qbx_core` | `modules/Frameworks/qbox/server.lua` | [Qbox](https://docs.qbox.re) |
+
+- **ESX:** the adapter gets ESX through `exports['es_extended']:getSharedObject()`. The client listens for `esx:playerLoaded` and checks `ESX.GetPlayerData()` after a restart while logged in. The phone number lives in the `users` column named by `Config.PhoneNumberColumn`.
+- **QBCore:** resolves `exports['qb-core']:GetCoreObject()` once and uses `QBCore.Functions.GetPlayer(src)`. Reads `PlayerData.charinfo`, `citizenid`, `job.onduty` and `money.bank`.
+- **Qbox:** uses the native `exports.qbx_core:GetPlayer(src)` path and `qbx_core:client:playerLoggedOut`. Check the server's `qbx:max_jobs_per_player`, `qbx:setjob_replaces` and vehicle persistence convars against Services and Valet.
+
+## Adapter API
+
+Server-side `Framework.*` functions and what each calls per framework:
+
+| Phone operation | ESX | QBCore | Qbox |
+|---|---|---|---|
+| `GetPlayerObject` | `GetPlayerFromId` | `Functions.GetPlayer` | `GetPlayer` export |
+| `GetPlayerIdentifier` | xPlayer identifier | license | license |
+| `GetCharacterId` | character identifier | citizenid | citizenid |
+| `GetPlayerName` | xPlayer name | charinfo names | charinfo names |
+| `GetPhoneBySource` | configured user column | `charinfo.phone` | `charinfo.phone` |
+| `GetBankBalance` | `getAccount('bank')` | `PlayerData.money.bank` | `PlayerData.money.bank` |
+| `RemoveBankMoney` / `AddBankMoney` | `removeAccountMoney` / `addAccountMoney` | `Player.Functions.RemoveMoney` / `AddMoney` | `RemoveMoney` / `AddMoney` exports |
+| `AddOfflineBankMoney` | `users.accounts` JSON | `players.money` JSON | `players.money` JSON |
+| `RegisterUsableItem` | `ESX.RegisterUsableItem` | `Functions.CreateUseableItem` | `CreateUseableItem` export |
+| `RemoveItem` | xPlayer inventory | `Player.Functions.RemoveItem` | ox_inventory export |
+| `GetIdentity` | esx_identity fields | charinfo | charinfo |
+| `GetLicenses` | esx_license tables (only while it runs) | `metadata.licences` | `metadata.licences` |
+| `GetJobs` | `ESX.GetJobs` | `QBCore.Shared.Jobs` | `GetJobs` export |
+
+## Money and society accounts
+
+- Bills and Jobby pay businesses through `esx_addonaccount` (ESX), a `qb-banking` job account (QBCore and Qbox) or `Renewed-Banking`. `Config.Jobby.SocietyResource` pins one; `auto` tries the framework default first.
+- `Config.Jobby.VaultProvider = 'billing'` keeps business money in the phone's own ledger; `society` uses the external balance.
+- Offline credits update the framework's saved JSON and need exactly one matching row. A framework debit and a database write can't share one transaction, so test failure refunds on disposable accounts.
+
+## Handsets that change hands
+
+`modules/inventory/devices.lua` binds a phone number to each phone item, so a handset can be given, sold or stolen. It needs `UniquePhone`, `ItemRequired` and `AllowStolenPhones` together.
+
+- Each non-stackable item carries `phoneSerial`, `phoneOwner`, `phoneNumber` and `phoneToken` in its metadata.
+- In ox_inventory, set `stack = false`, `consume = 0` and `client.event = 'SY_SmartPhone:useSlot'` on every phone and case item. Other inventories need persistent slot metadata and must pass the used slot.
+- A phone without a passcode can't be unlocked by another character. Borrowers can't change account settings or use Face Pass, and closing the phone ends their access. The character's job and bank stay with the player.
+
+## Housing
+
+`Config.Home.provider = 'auto'` picks the first started resource in this order; set the exact name to pin one.
+
+| Provider | Integration |
+|---|---|
+| qb-houses, qs-housing | `player_houses` and `houselocations` by citizenid. |
+| ps-housing | `properties` owner, `has_access` and `door_data`. |
+| bcs_housing | `GetOwnedHomes`, `GetKeyHolders` and lock and key exports. |
+| rtx_housing | `houses` owner and `housekeys`. Permission grants are read-only. |
+| origen_housing | Listings and doors from the client. Key management and billing need the `origen_housing.id` and `citizenid` columns. |
+| codem-housing | `GetPlayerHouses`, `HasKey`, `SetLocked`, owner-checked `AddKey` and `RemoveKey`. |
+
+Keys never give ownership. Property tax follows `Config.Billing.DefaultTaxes.PropertyTax` and goes to the owner only.
+
+## Garages, voice and the rest
+
+- **Garages:** `PhoneGarage` supports the scripts listed for `Config.Valet.GarageScript`; auto detection also finds Qbox garages, mGarage, tgiann-realparking, Loaf and garages v2. Sending a car back isn't supported on every garage.
+- **Voice:** `PhoneVoice` joins and leaves calls on pma-voice, mumble-voip, SaltyChat and TokoVoip. Muting one caller and call volume need pma-voice or mumble-voip.
+- **Music:** the active phone number owns the library; playlists are public and likes personal. Only hosts in `Config.Music.SpeakerHosts` play on other players' devices.
+- **Cards:** the ID card comes from `Framework.GetIdentity`, one card per licence from `Framework.GetLicenses`, and a business card from the job. Tickets and coupons are in `sy_phone_wallet_passes`, keyed by character id.
+
+## Tests
+
+From the resource root, with Lua 5.4:
+
+```powershell
+lua tests/frameworks.lua
+lua tests/clientModules.lua
+lua tests/devices.lua
+```
+
+They stub the framework, database, callbacks and exports, and cover adapter selection, character ownership, garages, Services permissions, taxes, VAT, failed payments and handset transfers. They never touch a live server, so test live events, voice, inventories, external accounts and vehicle spawning in game.

@@ -1,0 +1,80 @@
+---
+title: Developer guide
+description: How the phone is built, for people who change or extend it.
+---
+
+This guide is for adding an app, fixing a bug, supporting another framework or shipping a release. Server owners only need [Installation](/docs/smartphone/installation) and [Configuration](/docs/smartphone/configuration).
+
+<Cards>
+  <Card title="Repository layout" href="/docs/smartphone/developer/structure" description="Every folder and file, and the load order." />
+  <Card title="From the UI to the database" href="/docs/smartphone/developer/requests" description="The path one request takes, to copy." />
+  <Card title="Add a new app" href="/docs/smartphone/developer/add-an-app" description="Every step, from the app id to the server file." />
+  <Card title="Frameworks and bridges" href="/docs/smartphone/developer/frameworks" description="ESX, QBCore and Qbox, inventories, garages, housing." />
+  <Card title="Guidelines" href="/docs/smartphone/developer/guidelines" description="Secrets, database, translations, coding rules and exports." />
+  <Card title="Checks and releases" href="/docs/smartphone/developer/releases" description="What to run before a commit, releasing, troubleshooting." />
+</Cards>
+
+## How the phone works
+
+The phone has four layers. Each one trusts only the layer below it.
+
+```
+ web/ (React NUI page)      what the player sees and taps
+        │  fetchNui('app:action', data)            ▲ SendNUIMessage { action, data }
+        ▼                                           │
+ client/ (Lua, per player)  NUI callbacks, game natives, camera, sounds, animations
+        │  lib.callback.await('SY_SmartPhone:app', data)  ▲ TriggerClientEvent
+        ▼                                           │
+ server/ (Lua)              permissions, validation, money, database writes
+        │  Framework.* / PhoneInventory.* / MySQL
+        ▼
+ modules/ + oxmysql         ESX / Qbox / QBCore, inventories, garages, housing, voice
+```
+
+- **The web UI** (`web/`) is a React 19 and Mantine 9 app built with Vite into `web/build/`, which FiveM serves as the `ui_page`. In a normal browser it runs on demo data, so most UI work needs no game.
+- **The client** (`client/`) registers NUI callbacks, forwards most of them to the server, and does what only the game can do: the phone prop and animation, the camera, signal strength, sounds and the player's position.
+- **The server** (`server/`) owns every decision: who the player is, what they may do, money, and what is saved. It never trusts a value from the client without checking it.
+- **The modules** (`modules/`) hide the differences between frameworks and third-party resources (inventories, garages, housing, voice, weather), so app code calls one API.
+- **Shared code** (`config/`, `shared/`) loads on both sides first. Every player downloads it, so it must never hold a secret.
+
+## Development environment
+
+You need:
+
+- A FiveM server running `oxmysql`, `ox_lib` and one framework: ESX (`es_extended`), Qbox (`qbx_core`) or QBCore (`qb-core`), started before `ensure SY_SmartPhone`.
+- MariaDB or MySQL. The resource creates its own tables on start.
+- Node.js 24 and pnpm (the version is pinned in `web/package.json` under `packageManager`).
+- [Lua Language Server](https://github.com/LuaLS/lua-language-server) (the VS Code extension `sumneko.lua` ships it). The repository's `.luarc.json` configures it.
+- Optional: a Lua 5.4 interpreter, to run the tests in `tests/`.
+
+First run:
+
+```powershell
+cd web
+pnpm install
+pnpm build
+```
+
+Then set `Config.Framework`, put your secrets in server convars (see [Setup](/docs/smartphone/setup#private-keys)) and `ensure SY_SmartPhone`. Use separate test data for each framework: switching `Config.Framework` does not convert player records.
+
+### Web scripts
+
+Run these from `web/`:
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Vite dev server on http://localhost:4444. The phone runs on demo data in the browser. |
+| `pnpm build` | Type checks, then builds into `web/build/`, which the game loads. Restart the resource afterwards. |
+| `pnpm start:game` | Rebuilds `web/build/` on every save, for working in game. |
+| `pnpm preview` | Serves the last build, to check exactly what the game will get. |
+| `pnpm typecheck` | `tsc --noEmit`. |
+| `pnpm prettier` | Checks formatting. Fix it with `npx prettier --write <files>`. |
+| `pnpm icons` | Collects every Iconify icon the source uses into `src/icons.json`. Run it after adding an icon. |
+| `pnpm store-shots [apps…]` | Takes App Store screenshots of apps from the dev server with headless Chrome or Edge. |
+| `pnpm release <major\|minor\|patch> [--apply]` | Bumps the version. See [Releases](/docs/smartphone/developer/releases#releases). |
+
+### Working in the browser
+
+`pnpm dev` opens the phone with a **Phone simulator** panel (`src/components/Dev/DevVisibilityPanel.tsx`). Use it to show the phone, switch the theme, lock it, and test notifications, calls, battery and signal. Every API call returns demo data instead of calling Lua. Demo people come only from `web/src/utils/demoUser.ts`, so the same people appear in every app. The [Live demo](/docs/smartphone/demo) is this same build.
+
+Some bugs only show in the game's browser (CEF). For those, build and test with `pnpm preview` or in game.

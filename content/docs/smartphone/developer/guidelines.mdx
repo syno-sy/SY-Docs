@@ -1,0 +1,74 @@
+---
+title: Guidelines
+description: Secrets, database, translations, exports and the coding rules a change must follow.
+---
+
+## Configuration and secrets
+
+- Put each setting in the matching `config/*.lua` file and read it by its configured name. Don't add aliases.
+- Never put a key, token, password or webhook in `config/`, `shared/`, `client/` or `web/`: players download all of them. Secrets live in `Secrets` in `server/functions.lua`, read from a server convar (which wins) or the git-ignored `server/config_local.json`. The convars are listed in `Readme.md`.
+- Discord log webhooks follow the pattern `sy_phone_log_<category>`, one per category enabled in `config/Maintenance.lua`.
+- Lua settings need a resource restart. `Phone.lua` avatar and number format, and the two JSON files, also need a web rebuild.
+
+## Database conventions
+
+- Name new tables `sy_phone_<app>_<thing>`, for example `sy_phone_news_articles`.
+- Create them in the app's server file with `CREATE TABLE IF NOT EXISTS ... DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`. Always state the collation.
+- Add columns to an existing table with `EnsureColumns(tableName, columns)`, never by editing the `CREATE` alone, so old databases get them too.
+- Use oxmysql's `MySQL.*.await` with `?` parameters. Never build SQL from player input. `SanitizeTableName` exists for configured table names.
+- Index the columns you filter by (usually the owner).
+- Store lists as JSON text, and decode them defensively.
+
+## Text and translations
+
+- Lua: `Locale.t('app.key', { name = value })`. Web: `const { t } = useLocales()`, then `t('app.key')`.
+- Add every key to `locales/en.json`. Prefix keys with the app id (`news.publish`). Reuse `common.*` and `notify.*` where they fit.
+- Translators update the other files; a missing key shows the English text.
+
+## Exports for other resources
+
+Server (`modules/exports/server.lua`):
+
+| Export | Returns |
+|---|---|
+| `GetPhoneNumberByIdentifier(identifier)` | The phone number of a character. |
+| `GetPhoneNumberBySource(src)` | The phone number of an online player. |
+| `GetSourceFromNumber(number)` | The online player with that number. |
+| `HasAirplaneMode(number)` | Whether that phone is in Airplane mode. |
+| `GetGallery(src)` | The player's photos and videos. |
+| `GetPhoneItems`, `SetPhoneMetadata`, `GetInventoryItem`, `AddInventoryItem`, `RemoveInventoryItem` | `PhoneInventory` functions. |
+| `CountPlayersByJob(job)` | Online players with that job. |
+| `GetSourceByIdentifier(identifier)`, `GetOfflinePlayerByIdentifier(identifier)` | Find a character online or offline. |
+| `AddWalletPass(src, pass)` | Adds a ticket or coupon to Cards (`server/apps/cards.lua`). |
+| `SendNotification(number, title, message, app)` | Notifies a phone number, saved if the phone is off. |
+| `GetBattery(src)`, `SetBattery(src, level)` | A player's battery level. |
+| `PlaySoundNearby(src, sound, volume)` | A phone sound for a player and the players near them. |
+| `IssueBill(identifier, issuer, reason, amount, deadline, tax)` | A bill in the Bills app; returns its id. |
+
+Client: `GetConfig()` and `GetCellTowers()` (`modules/exports/client.lua`), `SendNotification(title, message, app)`, `PeekPhone(ms)`, `GetBattery()`, `PlaySound(sound, volume)`, `PlaySoundNearby(sound, volume)` and `GetPhoneItems(number)`.
+
+Examples are on [Setup & integrations](/docs/smartphone/setup#exports).
+
+Add a new export with `---@param` and `---@return`, and list it here and in `DEVELOPER.md`.
+
+## Coding rules
+
+The full rules are in `AGENTS.md` and `web/AGENTS.md`. The ones that most often fail review:
+
+**Lua**
+
+- Lua 5.4 as FiveM runs it; natives only on the side they exist on.
+- Annotate functions and callbacks with `---@param` and `---@return` (the [ESX annotation guide](https://docs.esx-framework.org/en/tutorial/coding_practices/annotations)). Reuse `---@class` definitions.
+- Search `client/`, `server/`, `shared/` and `modules/` before writing a function. When one rule must hold in two places, make one helper and list it in the AGENTS.md table.
+- Validate every value from the client on the server. Recheck ownership after any `await` before writing.
+- Never suppress Lua Language Server diagnostics or exclude files to hide them. Declare only real runtime globals in `.luarc.json`.
+
+**Web**
+
+- Build from the shared components; extend one with a prop before writing a new one. New shared components go in `src/components/`.
+- No own overlays, tab bars, switches, segmented controls or `overflow: auto` lists.
+- All visible text through `useLocales`. Icon-only buttons need `aria-label`.
+- Phone numbers through `PhoneNumber` and `utils/phoneNumber.ts`.
+- After a completed action (saved, sent, deleted), call `notifyAction(appId, t('apps.<id>'), message)`.
+- Icon names as plain strings, then `pnpm icons`.
+- Lengths: plain `px` in CSS modules is scaled for you; use `lpx()` in inline styles.

@@ -10,20 +10,27 @@ description: An iPhone-style phone for FiveM, built with React and Mantine, for 
   <Card title="Configuration" href="/docs/smartphone/configuration" />
   <Card title="Setup & integrations" href="/docs/smartphone/setup" />
   <Card title="Live demo" href="/docs/smartphone/demo" />
+  <Card title="Developer guide" href="/docs/smartphone/developer" />
 </Cards>
 
 ## Apps
 
-Phone (calls, video calls, voicemail), Messages (groups, GIFs, locations, money), Framez (posts, stories, live video), Photos and Camera, Banking, Bills, Calendar, Events, Notes, Voice Memos, Clock, Calculator, Weather, Health, Maps, Browser, Valet, App Store and Settings.
+- **Calls and chat:** Phone (calls, video calls, voicemail), Messages (groups, GIFs, locations, money), Mail.
+- **Social:** Framez (posts, stories, live video), Chirp, Sparkd, Shade, Huddle and News.
+- **Money and work:** Banking, Bills, Cards (ID, licences, tickets and coupons), Fetch (buy and sell), Jobby, Services and Valet.
+- **Everyday:** Photos and Camera, Music, Calendar, Events, Notes, Voice Memos, Clock, Calculator, Weather, Health, Maps, Browser and Homes.
+- **Phone:** App Store (with the Pairs game) and Settings.
 
 ## Features
 
-- Phone items with optional coloured cases, owned phones and stolen phones.
+- Phone items with coloured cases and matching hand props (SY_Assets), owned phones and stolen phones.
 - Passcode, Face Pass and a security question for passcode resets.
 - Battery that drains and charges in vehicles or with a power bank.
 - Cell signal from tower distance, with dead zones in tunnels and subways.
 - Ringtones that nearby players hear, muffled inside vehicles.
 - Camera uploads through FiveManage, video calls through a TURN relay.
+- Music that nearby players hear from the speaker, with distance, window and muffling effects.
+- Eight languages, switchable in Settings.
 - Word filter, Discord logs and automatic clean-up of old data.
 
 ## Quick start
@@ -35,4 +42,4 @@ ensure es_extended        # or qb-core / qbx_core
 ensure SY_SmartPhone
 ```
 
-Then set `Config.Framework` in `config/Config.lua` and add a `phone` item. See [Installation](/docs/smartphone/installation) for the full steps.
+Then set `Config.Framework` in `config/Config.lua` and add a `phone` item (it is required by default). See [Installation](/docs/smartphone/installation) for the full steps.

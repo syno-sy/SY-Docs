@@ -1,0 +1,4 @@
+{
+  "title": "Developer guide",
+  "pages": ["structure", "requests", "add-an-app", "frameworks", "guidelines", "releases"]
+}

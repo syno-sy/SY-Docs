@@ -1,0 +1,21 @@
+---
+title: Add a new app
+description: Every step to add an app, from the id to the server file.
+---
+
+Every step below is needed; skipping one usually gives a missing icon, a blocked request or an untranslated label. The News app (`web/src/components/Apps/News/`, `server/apps/news.lua`) is a small, complete example.
+
+1. **Pick the id.** Lowercase, stable forever: saved home layouts and notifications use it.
+2. **Register it** in `config/DefaultPhoneData.json` under `myapps`: `name` (the id), `label` (`apps.<id>`), `component` (`<Folder>/<File>.tsx`), `path`, `slot`, `defaultapp` (`true` to install for everyone, `false` for an App Store app), `iconTheme`, `icon` and `monoIcon` (file names in `web/img/apps/<set>/`), `notification`, `notificationSound`.
+3. **Store app?** Add it to `config/AppStore.json` with a `store.<id>` description key, and its screenshots in `web/img/app_details/<id>/` (`pnpm store-shots <id>`).
+4. **Icons:** put the icon in `web/img/apps/prism/`, and in `frost/` and `onyx/` if you have them (it falls back to prism).
+5. **Build the screens** in `web/src/components/Apps/<Folder>/`. Follow `web/AGENTS.md`: `AppTemplate` or `PhoneAppPage` for the page, shared sheets and dialogs, `PillButton`, `PillSwitch`, `PhoneScrollArea`, no own overlays or scroll containers. Support light and dark mode, or call `useAppDarkOnly()`. Set `--app-accent` and `--pill-accent` on the root class.
+6. **API and demo data:** `api.ts` with the types and `request`, `demo.ts` using people from `utils/demoUser.ts`.
+7. **Signal gating:** add the NUI name to `appOf` in `web/src/stores/signal.ts`.
+8. **Text:** every visible string through `useLocales`, with keys in `locales/en.json`, including `apps.<id>` for the label.
+9. **Icons in the UI:** run `pnpm icons` if you used new Iconify names.
+10. **Client:** add a `forwardUiCallback` in `client/ui/ui.lua`, or a file in `client/apps/` listed in `fxmanifest.lua`.
+11. **Server:** a file in `server/apps/`, listed in `fxmanifest.lua`. Create tables there (see [Database conventions](/docs/smartphone/developer/guidelines#database-conventions)), register the callback, validate everything.
+12. **Settings:** add the app's table to the right file in `config/` and a `---@field` for it in `Config.lua`. Admin permissions go in `Config.FrameworkAdmin`. Per-app word filtering goes in `Config.FilterText` in `Moderation.lua`, and a Discord log category in `Maintenance.lua`.
+13. **Docs:** update the config table in `Readme.md`, the helper table in `AGENTS.md` if you added a shared helper, and `FRAMEWORKS.md` if the app reads framework data.
+14. **Check it:** see [Checks before you commit](/docs/smartphone/developer/releases#checks-before-you-commit).

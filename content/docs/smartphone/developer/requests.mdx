@@ -1,0 +1,52 @@
+---
+title: From the UI to the database
+description: The path one app request takes through the four layers.
+---
+
+Most app calls use one NUI name per app and one server callback, with an `action` field. Here is the News app's path, which you can copy.
+
+**1. Web (`web/src/components/Apps/News/api.ts`)**
+
+```ts
+export async function request(data: Request): Promise<Result> {
+  const preview = isEnvBrowser() ? (await import('./demo')).demo(data) : undefined;
+  return fetchNui<Result>('news:request', data, preview).catch((): Result => ({ error: true }));
+}
+```
+
+`fetchNui` posts to `https://<resource>/news:request`. In a normal browser it returns the third argument instead, which is how demo data works. Importing `demo.ts` only in the browser keeps it out of the game's first load. It refuses the call on no signal or in Airplane mode, using the app named for the callback in `appOf` in `web/src/stores/signal.ts`:
+
+```ts
+if (eventName === 'news:request') return 'news';
+```
+
+**2. Client (`client/ui/ui.lua`)**
+
+```lua
+forwardUiCallback('news:request', 'SY_SmartPhone:news')
+```
+
+This registers the NUI callback and passes the data to the server callback with `lib.callback.await`. Use a client file of its own only when the request needs the game first (position, camera, entities).
+
+**3. Server (`server/apps/news.lua`)**
+
+```lua
+lib.callback.register('SY_SmartPhone:news', function(src, data)
+    if not ready or type(data) ~= 'table' then return { error = true } end
+    local owner = Framework.GetCharacterId(src)
+    if not owner or TooSoon(src, 'news', 200) then return { error = true } end
+    -- check permissions and every field of `data` for data.action, then read or write
+    ...
+end)
+```
+
+The server:
+
+- takes the player from `src`, never from `data`;
+- throttles with `TooSoon`;
+- checks types, lengths and ownership of everything in `data`;
+- filters player text with `PhoneTextBlocked(app, text)`;
+- logs important actions with `PhoneLog(category, src, action)`;
+- notifies other phones with `SendPhoneNotification(number, title, message, appId)`.
+
+**Lua to UI** goes the other way with `SendNUIMessage({ action = 'name', data = ... })` on the client, received with `useNuiEvent('name', handler)` in React.

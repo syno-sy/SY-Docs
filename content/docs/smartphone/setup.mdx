@@ -19,7 +19,7 @@ Use `set`, not `setr` or `sets`: those send the value to players.
 | `sy_phone_coturn_username`, `sy_phone_coturn_credential` | Video calls through your own coturn server. |
 | `sy_phone_tenor_key` or `sy_phone_giphy_key` | GIF search in Messages. |
 | `sy_phone_google_key` | Google results in the Browser (with `Config.Browser.GoogleCX`). |
-| `sy_phone_log_message`, `_framez`, `_bank`, `_camera`, `_valet` | Discord webhook for each log category. |
+| `sy_phone_log_<category>` | Discord webhook for each log category: `message`, `framez`, `sparkd`, `chirp`, `shade`, `huddle`, `bank`, `camera`, `valet`, `news`. |
 
 ```ini title="server.cfg"
 set sy_phone_fivemanage_token "YOUR_FIVEMANAGE_TOKEN"
@@ -44,7 +44,7 @@ On a local server you can put the same values in `server/config_local.json` (ign
   "tenorKey": "",
   "giphyKey": "",
   "googleKey": "",
-  "webhooks": { "message": "", "framez": "", "bank": "", "camera": "", "valet": "" }
+  "webhooks": { "message": "", "framez": "", "sparkd": "", "chirp": "", "shade": "", "huddle": "", "bank": "", "camera": "", "valet": "", "news": "" }
 }
 ```
 
@@ -68,12 +68,21 @@ GIFs: get a key from [Tenor](https://developers.google.com/tenor/guides/quicksta
 
 Google results in the Browser: create a Programmable Search engine, put its id in `Config.Browser.GoogleCX` and the API key in `sy_phone_google_key`. Without them, searches open `Config.Browser.SearchUrl`.
 
-## Admin rights
+## Permissions
 
-With `Config.AdminBypassLock = true`, players with this ACE open any phone without its passcode:
+Grant these ACEs in `server.cfg`. Framework admins get the ones set in `Config.FrameworkAdmin` without a grant (all four by default).
+
+| ACE | Allows |
+|---|---|
+| `sy_phone.admin` | Opening any phone without its passcode, with `Config.AdminBypassLock = true`. |
+| `sy_phone.events.create` | Creating events when `Config.Events.OnlyAdminCreateEvent` is on. |
+| `sy_phone.billing.admin` | The admin view of the Bills app. |
+| `sy_phone.news.publish` | Publishing in News without a reporter job, with `Config.News.AdminCanPost`. |
+| `chirp.verify` | Giving Chirp accounts a verified badge. |
 
 ```ini title="server.cfg"
 add_ace group.admin sy_phone.admin allow
+add_ace group.admin chirp.verify allow
 ```
 
 ## Commands and keys
@@ -82,6 +91,7 @@ add_ace group.admin sy_phone.admin allow
 |---|---|
 | `F1` / `/openPhone` | Opens or closes the phone (key set by `Config.OpenPhoneKey`). |
 | `/signal` | Shows or hides cell towers and coverage on the map (`Config.CellTower.command`). |
+| `/phoneprop` | With the phone open and `Config.PhoneProps.tune = true`: moves the phone in your hand and copies the offset and rotation to paste into the config. |
 
 ## Exports
 
@@ -117,6 +127,31 @@ exports.SY_SmartPhone:PlaySoundNearby(source, 'phone_notification', 0.5)
 
 -- Bill in the Bills app
 exports.SY_SmartPhone:IssueBill(identifier, 'Los Santos Police', 'Speeding', 500, os.time() + 2 * 86400, true)
+```
+
+```lua
+-- Ticket or coupon in the Cards wallet; returns its id
+exports.SY_SmartPhone:AddWalletPass(source, {
+    kind = 'ticket',            -- 'ticket' or 'coupon'
+    title = 'Maze Bank Arena',
+    subtitle = 'Front row',
+    place = 'Del Perro',
+    at = os.time() + 3600,      -- optional Unix time
+    code = 'MBA-0042',          -- optional, shown as a code
+})
+
+-- Phone numbers and players
+local number = exports.SY_SmartPhone:GetPhoneNumberBySource(source)
+local number2 = exports.SY_SmartPhone:GetPhoneNumberByIdentifier(identifier)
+local target = exports.SY_SmartPhone:GetSourceFromNumber('555-1234')
+local offline = exports.SY_SmartPhone:HasAirplaneMode('555-1234')
+
+-- A player's gallery and phone items
+local photos = exports.SY_SmartPhone:GetGallery(source)
+local phones = exports.SY_SmartPhone:GetPhoneItems(source)
+
+-- Online players with a job (for example, to show a service as available)
+local medics = exports.SY_SmartPhone:CountPlayersByJob('ambulance')
 ```
 
 `IssueBill(identifier, issuer, reason, amount, deadline, tax)`: `identifier` is the player's framework identifier, `amount` a whole number, `deadline` a Unix time (defaults to `Config.Billing.OverdueDate` days), `tax` adds VAT. Returns the new bill's id.

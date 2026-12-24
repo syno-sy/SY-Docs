@@ -1,0 +1,64 @@
+---
+title: Checks and releases
+description: What to run before you commit, how a release is made, and common problems.
+---
+
+## Checks before you commit
+
+From the resource root:
+
+```powershell
+lua-language-server --check=. --checklevel=Warning
+```
+
+It must report no problems. If it can't run, say so in your pull request.
+
+From `web/`:
+
+```powershell
+pnpm typecheck
+pnpm prettier
+pnpm build
+```
+
+Then:
+
+- Open the app in `pnpm dev` (or `pnpm preview`) in **both light and dark mode**, and try every action on demo data.
+- Run the Lua tests in `tests/` if you changed an adapter, inventory or billing.
+- Test in game when the change touches Lua, the database or anything only CEF shows. Check the server console, F8 and the NUI devtools.
+- Commit `web/src/icons.json` if `pnpm icons` changed it. Don't commit `web/build/` or `server/config_local.json`.
+
+In the pull request, say what you tested, on which framework, and what you could not test.
+
+## Releases
+
+The version lives in two places that must match: `version` in `fxmanifest.lua` and `version` in `web/package.json`.
+
+```powershell
+cd web
+pnpm release patch
+pnpm release patch --apply
+```
+
+The first command only previews the new version. With `--apply` it needs a clean working tree on a branch; it writes both files, commits them as `Release vX.Y.Z` and creates the tag locally. It pushes nothing: push the commit and the tag to `main` yourself. CI (`.github/workflows/ci.yml`) then:
+
+1. sees the version went up (`release-version.mjs`);
+2. installs, builds the UI;
+3. packages `fxmanifest.lua`, `client`, `config`, `locales`, `modules`, `server`, `shared` and `web/build` into `SY_SmartPhone.zip`, refusing if `server/config_local.json` is in it;
+4. publishes a GitHub release `vX.Y.Z` with generated notes.
+
+To rebuild a release that failed, run the workflow by hand with the existing tag.
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| The app's icon is missing | The `icon` file is not in `web/img/apps/prism/`, or the name in `DefaultPhoneData.json` is wrong. |
+| The app isn't on the home screen | `defaultapp` is `false` (it's a store app), the id is in Config's disabled apps, or the UI wasn't rebuilt. |
+| A request always fails with no signal message | The NUI name is missing from `appOf` in `stores/signal.ts`, or the player really has no bars. |
+| "Invalid server response" | The server callback errored or didn't return a table. Check the server console. |
+| An icon loads late or not at all in game | `pnpm icons` wasn't run, or the icon name is built at runtime. |
+| A string shows as its key | The key is missing from `locales/en.json`. |
+| Changes don't show in game | Rebuild `web/build/` (`pnpm build` or `pnpm start:game`) and restart the resource. |
+| It works in the browser but not in game | CEF differs from desktop Chrome. Test with `pnpm preview` and in game, and check the NUI devtools. |
+| High resmon | A thread loops every frame while the phone is closed. Only loop while it's open, and cache natives. |

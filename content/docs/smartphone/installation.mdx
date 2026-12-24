@@ -13,6 +13,8 @@ From download to a working phone in game.
 | Framework | Required | ESX, QBCore or Qbox. |
 | Inventory | Optional | ox_inventory, qb-inventory, qs-inventory, codem-inventory, codem-inventoryv2, tgiann-inventory or the framework's own. Found automatically. |
 | Voice | Optional | pma-voice, mumble-voip, saltychat or tokovoip for calls. Found automatically. |
+| Housing | Optional | For the Homes app and property tax: qb-houses, qs-housing, ps-housing, bcs_housing, rtx_housing, origen_housing or codem-housing. Found automatically. |
+| `SY_Assets` | Optional | The phone models held in the hand, one per case colour. Without it the GTA phone is used. |
 | Garage | Optional | For the Valet app: jg-advancedgarages, cd_garage, qs-advancedgarages, okokGarage, op-garages, qb-garages, esx_garage or the framework's vehicle table. |
 
 ## Steps
@@ -41,6 +43,7 @@ ensure oxmysql
 ensure es_extended          # or qb-core / qbx_core
 ensure ox_inventory         # your inventory
 ensure pma-voice            # your voice resource
+ensure SY_Assets            # phone props (optional)
 
 # Private keys go here, before the phone starts (see Setup)
 set sy_phone_fivemanage_token "YOUR_TOKEN"
@@ -53,7 +56,7 @@ ensure SY_SmartPhone
 
 ### Choose your framework
 
-Open `config/Config.lua` and set:
+Open `config/Config.lua` and set the framework. The other settings are spread over the files in `config/`, see [Configuration](/docs/smartphone/configuration).
 
 ```lua title="config/Config.lua"
 Config.Framework = 'esx' -- esx, qbcore, qbox
@@ -64,7 +67,7 @@ Config.Framework = 'esx' -- esx, qbcore, qbox
 
 ### Add the phone item
 
-Players need a `phone` item (the name is `Config.ItemName`) when `Config.ItemRequired` is on. A `powerbank` item charges the battery. Example for ox_inventory:
+Players need a `phone` item (the name is `Config.ItemName`) to open the phone, because `Config.ItemRequired` is on by default. A `powerbank` item charges the battery. Example for ox_inventory:
 
 ```lua title="ox_inventory/data/items.lua"
 ['phone'] = {
@@ -72,6 +75,7 @@ Players need a `phone` item (the name is `Config.ItemName`) when `Config.ItemReq
     weight = 190,
     stack = false,
     consume = 0,
+    client = { event = 'SY_SmartPhone:useSlot' }, -- the phone in this slot opens
 },
 ['powerbank'] = {
     label = 'Power bank',
@@ -79,7 +83,7 @@ Players need a `phone` item (the name is `Config.ItemName`) when `Config.ItemReq
 },
 ```
 
-For phone cases, add one item per colour listed in `Config.PhoneCases.items` (for example `black_phone`, `white_phone`) and set `Config.PhoneCases.enable = true`.
+Phone cases are on by default: add one item per colour listed in `Config.PhoneCases.items` (`black_phone`, `white_phone`, `cream_phone`, `mint_phone`, `rose_phone`, `fuchsia_phone`, `lightgreen_phone`, `orange_phone`), each defined like `phone` above with the same client event, or set `Config.PhoneCases.enable = false`. Restart ox_inventory before SY_SmartPhone after changing items.
 
 </Step>
 <Step>
