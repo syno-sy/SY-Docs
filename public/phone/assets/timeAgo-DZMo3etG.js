@@ -1,0 +1,1 @@
+var e=new Intl.RelativeTimeFormat(void 0,{numeric:`auto`,style:`short`}),t=e=>new Date(e*1e3).toLocaleDateString(void 0,{month:`short`,day:`numeric`});function n(n){let r=Math.round((n-Date.now()/1e3)/60);return r>-60?e.format(Math.min(0,r),`minute`):r>-1440?e.format(Math.round(r/60),`hour`):r>-10080?e.format(Math.round(r/1440),`day`):t(n)}export{n,t};
