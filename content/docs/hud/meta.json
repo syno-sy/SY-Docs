@@ -1,0 +1,5 @@
+{
+  "title": "SY Hud",
+  "defaultOpen": true,
+  "pages": ["installation", "configuration", "settings", "integrations", "demo"]
+}

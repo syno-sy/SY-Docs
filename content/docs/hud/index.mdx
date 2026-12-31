@@ -1,0 +1,43 @@
+---
+title: SY Hud
+description: A HUD for ESX, QBCore, Qbox and standalone servers, with a square or round minimap, a gauge for every kind of vehicle and a settings menu for players.
+---
+
+<HudHero />
+
+<Cards>
+  <Card title="Installation" href="/docs/hud/installation" />
+  <Card title="Configuration" href="/docs/hud/configuration" />
+  <Card title="Player settings" href="/docs/hud/settings" />
+  <Card title="Connect other scripts" href="/docs/hud/integrations" />
+  <Card title="Live demo" href="/docs/hud/demo" />
+</Cards>
+
+## Speedometers
+
+With the **Automatic** style the HUD picks the gauge that fits the vehicle. Players can also choose one style for all their cars and motorcycles; bicycles, boats and aircraft always keep their own.
+
+<HudGauges />
+
+## Features
+
+- **Frameworks:** ESX, QBCore, Qbox or none. The HUD finds out by itself which one is running.
+- **Minimap:** square or round, with rounded corners, a postal code and a 3D waypoint marker.
+- **Status:** health, armour, food, water, stress and stamina as rings, rings with a percentage, or lines, in colours the player picks.
+- **Money:** cash, bank, marked money, society and coins. A small tag shows every change.
+- **Seatbelt:** a warning with a chime when you drive off unbuckled, and sounds for buckling and unbuckling.
+- **Compass and location:** a strip at the top or a small dial, with street, area, time and weather.
+- **Voice:** talking, voice range and radio.
+- **Look:** round or square info bar and hotkeys, dark or light glass, a blur strength slider, streamer mode, cinematic mode and hiding when idle.
+
+<HudDetails />
+
+## Quick start
+
+```ini title="server.cfg"
+ensure ox_lib
+ensure es_extended # or qb-core, or qbx_core; leave out on a standalone server
+ensure SY_Hud
+```
+
+See [Installation](/docs/hud/installation) for the full steps.

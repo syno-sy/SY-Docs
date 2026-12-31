@@ -1,0 +1,57 @@
+---
+title: Configuration
+---
+
+Everything a server owner can change is in `config.lua`. Restart the resource after a change. Players change the look themselves, see [Player settings](/docs/hud/settings).
+
+| Option | Default | What it does |
+|---|---|---|
+| `framework` | `'auto'` | Finds your framework by itself. Set `'esx'`, `'qbcore'`, `'qbox'` or `'standalone'` to choose it yourself. |
+| `serverName` | `'My Server'` | The name at the top right. |
+| `settingsKey` | `'F4'` | Key that opens the settings menu. |
+| `keys` | 4 buttons | The key hints on the right, see below. |
+| `statuses` | hunger, thirst, stress | Which name fills each stat: from `esx_status` on ESX, from the player's metadata on QBCore and Qbox. A stat stays hidden until it is reported. |
+| `accounts` | see below | Which account fills each balance, for each framework. |
+| `bossGrades` | `boss` | ESX only. Job grades that see the society balance. Keep it the same as `Config.BossGrades` in `esx_society`. On QBCore and Qbox every grade with `isboss` sees it. |
+| `idleAfter` | `30` | Seconds without input before "Hide when idle" hides the HUD. |
+| `minimapScale` | `1.0` | Size of the minimap. |
+| `frame` | no change | Moves the frame if it does not sit exactly on the map, for each shape. Pixels on a 1080p screen. |
+| `signalKeys` | arrow keys | Left, right and hazard lights. |
+
+<Callout>
+The keys are only defaults. Each player can change them in the game's key settings, and the game remembers a player's key even if you change the config later.
+</Callout>
+
+## Accounts
+
+Each framework has its own names for the same balances. A balance stays hidden if the account does not exist, such as marked money on QBCore, where it is an item.
+
+```lua title="config.lua"
+accounts = {
+    esx = { cash = 'money', bank = 'bank', marked = 'black_money', coin = 'coin' },
+    qbcore = { cash = 'cash', bank = 'bank', marked = 'black_money', coin = 'crypto' },
+    qbox = { cash = 'cash', bank = 'bank', marked = 'black_money', coin = 'crypto' },
+    standalone = { cash = 'cash', bank = 'bank', marked = 'marked', coin = 'coin' },
+},
+```
+
+## Key hints
+
+Each entry in `keys` is one button on the right. With a `command`, the HUD shows the key the player has set for it, and `key` only if there is none.
+
+```lua title="config.lua"
+keys = {
+    { name = 'Phone', key = 'F1', icon = 'cellphone', command = 'openPhone' },
+    { name = 'Settings', key = 'F4', icon = 'cog', command = '+hud_settings' },
+},
+```
+
+The icon must be one of the names in `web/src/lib/icons.json`. To use another, add its path from [Iconify](https://icon-sets.iconify.design/mdi/) to that file and build the page again.
+
+## Postal codes
+
+Add `data/postals.json` and the nearest code appears on the map. Without the file the tag stays hidden.
+
+```json title="data/postals.json"
+[{ "code": "101", "x": 0.0, "y": 0.0 }]
+```

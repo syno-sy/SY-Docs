@@ -1,12 +1,13 @@
 # SY Docs
 
-Documentation for SY FiveM resources, built with [Fumadocs](https://fumadocs.dev) (Next.js). SY SmartPhone comes with a live demo of the phone.
+Documentation for SY FiveM resources, built with [Fumadocs](https://fumadocs.dev) (Next.js). SY SmartPhone and SY Hud come with a live demo.
 
 - `app/(home)/page.tsx`: the landing page; `content/docs/index.mdx`: the docs index that lists every resource
 - `content/docs/<resource>/`: one folder per resource, shown as its own section in the sidebar
 - `lib/resources.ts`: the resource cards on the landing page and docs index
 - `app/global.css`: the theme, primary colour #fd366e
 - `public/phone/`: the phone UI built with sample data, shown on the SmartPhone Live demo page
+- `public/hud/`: the same for SY Hud, with its pictures in `public/previews/hud/`
 
 ## Add a resource
 
@@ -30,7 +31,15 @@ pnpm start      # serve out/ locally
 
 Upload `out/` to any static host (GitHub Pages, Netlify, Cloudflare Pages).
 
-## Rebuild the demo after changing the phone UI
+## Rebuild the demos
+
+SY Hud, from `SY_Hud/web`:
+
+```
+npm run build:demo -- <path to SY-Docs>/public/hud
+```
+
+SY SmartPhone, after changing the phone UI:
 
 From `SY_SmartPhone/web` (PowerShell):
 

@@ -8,8 +8,8 @@ export default withMDX({
   trailingSlash: true, // pages as folder/index.html, which every static host serves
   reactStrictMode: true,
   images: { unoptimized: true },
-  // Static hosts serve /phone/ from public/phone/index.html; the dev server needs telling.
+  // Static hosts serve /phone/ and /hud/ from the index.html in public/; the dev server needs telling.
   ...(process.env.NODE_ENV === 'development' && {
-    rewrites: async () => [{ source: '/phone/', destination: '/phone/index.html' }],
+    rewrites: async () => ['phone', 'hud'].map((name) => ({ source: `/${name}/`, destination: `/${name}/index.html` })),
   }),
 });

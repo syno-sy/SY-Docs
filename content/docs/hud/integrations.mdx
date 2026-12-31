@@ -1,0 +1,51 @@
+---
+title: Connect other scripts
+---
+
+On ESX, QBCore and Qbox the HUD reads most things by itself. These are the ways in for your own scripts.
+
+## Seatbelt and cruise control
+
+`esx_cruisecontrol`, `qb-smallresources` and `qbx_seatbelt` work as they are. Any other script can call the same two client exports whenever the state changes:
+
+```lua title="client"
+exports.SY_Hud:SeatbeltState(true)       -- true: buckled, false: unbuckled
+exports.SY_Hud:CruiseControlState(false)
+```
+
+The HUD then plays the buckle sounds and shows the warning itself. With `qbx_seatbelt`, or `qb-smallresources` together with `interact-sound`, it leaves the buckle sounds to them. If another seatbelt script has its own sounds, turn them off there so they do not play twice.
+
+<Callout>
+The warning appears above 20 km/h, and only in vehicles that have a seatbelt: not on motorcycles or bicycles, nor in boats, aircraft or trains.
+</Callout>
+
+## Fuel and nitrous
+
+Both come from the vehicle's state bag, from 0 to 100:
+
+```lua title="server"
+Entity(vehicle).state:set('fuel', 80, true)
+Entity(vehicle).state:set('nitro', 60, true)
+```
+
+Without `fuel` the HUD shows the game's own fuel level. Scripts made for `qb-hud` that send `hud:client:UpdateNitrous` also work. Without either the nitrous bar is empty, and the Rectangular gauge hides it.
+
+## Money
+
+Nothing to do on ESX, QBCore and Qbox: when an account changes, the balance updates and a tag such as **+$5,000** slides out. The society balance on QBCore and Qbox is checked every 5 seconds.
+
+## Standalone servers
+
+Without a framework, your own scripts tell the HUD what to show. These client exports only exist on a standalone server:
+
+```lua title="client"
+exports.SY_Hud:SetMoney({ cash = 500, bank = 2000 })
+exports.SY_Hud:SetStatus({ hunger = 80, thirst = 60, stress = 0 }) -- 0 to 100
+exports.SY_Hud:SetJob('Mechanic')
+```
+
+Send only what changed; the rest keeps its value. Whatever you never send stays hidden. The names are the ones in `accounts.standalone` and `statuses` in `config.lua`.
+
+<Callout>
+These only change what the player sees. Keep the real balance on your server, and call the exports when it changes.
+</Callout>

@@ -1,0 +1,121 @@
+---
+title: Installation
+---
+
+From download to a working HUD in game.
+
+## Requirements
+
+`ox_lib` is the only resource the HUD cannot run without. The rest depends on your framework, and the HUD uses whatever is running:
+
+| Shows | ESX | QBCore | Qbox | Standalone |
+|---|---|---|---|---|
+| Name, job, money | `es_extended` | `qb-core` | `qbx_core` | Steam or FiveM name; the rest from [your scripts](/docs/hud/integrations#standalone-servers) |
+| Food, water, stress | `esx_status` | `qb-core` | `qbx_core` | Your scripts |
+| Seatbelt | `esx_cruisecontrol` | `qb-smallresources` | `qbx_seatbelt` | Your scripts |
+| Society balance for bosses | `esx_society` and `esx_addonaccount` | `qb-banking` or `Renewed-Banking` | `Renewed-Banking` | Not available |
+| Voice range and radio | `pma-voice` | `pma-voice` | `pma-voice` | `pma-voice` |
+
+Anything that is missing stays hidden, and without a seatbelt script the seatbelt warning stays off. Health, armour, stamina, the map, the gauges and signals always work.
+
+## Steps
+
+<Steps>
+<Step>
+
+### Add the files
+
+Put the folder in your server's `resources` folder and keep the name `SY_Hud`. Other resources call its exports by that name.
+
+</Step>
+<Step>
+
+### Edit server.cfg
+
+Start the HUD after your framework and its add-ons, and remove `esx_hud`, `qb-hud`, `qbx_hud` or any other HUD.
+
+<Tabs items={['ESX', 'QBCore', 'Qbox', 'Standalone']}>
+<Tab value="ESX">
+
+```ini title="server.cfg"
+ensure ox_lib
+ensure es_extended
+ensure esx_status
+ensure esx_cruisecontrol
+ensure pma-voice
+
+ensure SY_Hud
+```
+
+`esx_cruisecontrol` tells one HUD about the seatbelt and cruise control. Check the name in its config:
+
+```lua title="esx_cruisecontrol/config.lua"
+HudResource = 'SY_Hud',
+```
+
+</Tab>
+<Tab value="QBCore">
+
+```ini title="server.cfg"
+ensure ox_lib
+ensure qb-core
+ensure qb-smallresources
+ensure qb-banking
+ensure pma-voice
+
+ensure SY_Hud
+```
+
+If you start a whole folder such as `ensure [qb]`, take `qb-hud` out of it and put `ensure SY_Hud` below that line.
+
+</Tab>
+<Tab value="Qbox">
+
+```ini title="server.cfg"
+ensure ox_lib
+ensure qbx_core
+ensure qbx_seatbelt
+ensure Renewed-Banking
+ensure pma-voice
+
+ensure SY_Hud
+```
+
+If you start a whole folder such as `ensure [qbx]`, take `qbx_hud` out of it and put `ensure SY_Hud` below that line.
+
+</Tab>
+<Tab value="Standalone">
+
+```ini title="server.cfg"
+ensure ox_lib
+ensure pma-voice
+
+ensure SY_Hud
+```
+
+Money, job, food and water stay hidden until one of your scripts sends them, see [Standalone servers](/docs/hud/integrations#standalone-servers).
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step>
+
+### Start and test
+
+Restart the server and join. Press `F4` for the settings menu, then get in a car and drive without a seatbelt: the warning should appear above 20 km/h.
+
+</Step>
+</Steps>
+
+## Building from source
+
+Only needed if you change the page or downloaded the source without `web/dist`. Install [Node.js](https://nodejs.org) 22 or newer, then:
+
+```sh
+cd SY_Hud/web
+npm install
+npm run build
+```
+
+`npm run dev` opens the HUD in a browser with a test panel, the same one as in the [live demo](/docs/hud/demo).
