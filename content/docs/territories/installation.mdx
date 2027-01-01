@@ -1,0 +1,116 @@
+---
+title: Installation
+---
+
+From download to your first war.
+
+## Requirements
+
+- [`ox_lib`](https://github.com/overextended/ox_lib)
+- [`oxmysql`](https://github.com/overextended/oxmysql)
+- `es_extended`, `qb-core` or `qbx_core`, unless your server is standalone
+
+## Steps
+
+<Steps>
+<Step>
+
+### Add the files
+
+Download [SY_Territories.zip](https://github.com/syno-sy/SY_Territories/releases/latest/download/SY_Territories.zip) from the latest release, unzip it, and put the `SY_Territories` folder in your server's `resources` folder. Keep the folder name: other resources call its exports by that name.
+
+Older versions and release notes are on the [releases page](https://github.com/syno-sy/SY_Territories/releases).
+
+</Step>
+<Step>
+
+### Prepare the database
+
+Run `sql.sql` on your server's database. The first part creates the `territories` table, which every framework needs.
+
+<Callout>
+The `INSERT` lines below it add the example gangs as jobs and are **only for ESX**. Leave them out on QBCore, Qbox and standalone servers.
+</Callout>
+
+</Step>
+<Step>
+
+### Set up your gangs
+
+Choose your framework in `shared/config.lua`, then add your gangs to `Config.Gangs`:
+
+<Tabs items={['ESX', 'QBCore', 'Qbox', 'Standalone']}>
+<Tab value="ESX">
+
+```lua title="shared/config.lua"
+Config.Framework = "esx"
+```
+
+ESX has no gangs, so a player's **job** is their gang. Each name in `Config.Gangs` must be a job name from the `jobs` table.
+
+</Tab>
+<Tab value="QBCore">
+
+```lua title="shared/config.lua"
+Config.Framework = "qb"
+```
+
+Each name in `Config.Gangs` must be a gang name from QBCore's shared gangs.
+
+</Tab>
+<Tab value="Qbox">
+
+```lua title="shared/config.lua"
+Config.Framework = "qbox"
+```
+
+Each name in `Config.Gangs` must be a gang name from Qbox's shared gangs.
+
+</Tab>
+<Tab value="Standalone">
+
+```lua title="shared/config.lua"
+Config.Framework = "standalone"
+```
+
+Nobody has a gang until you tell the script, see [Standalone servers](/docs/territories/integrations#standalone-servers).
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step>
+
+### Edit server.cfg
+
+Start the script after the resources it needs:
+
+```ini title="server.cfg"
+ensure oxmysql
+ensure ox_lib
+ensure es_extended # or qb-core, or qbx_core; leave out on a standalone server
+
+ensure SY_Territories
+```
+
+</Step>
+<Step>
+
+### Start and test
+
+Restart the server and join. Every zone is on the map in the colour of its owner. Walk into one and its box appears at the bottom right. As an admin, type `/createwar` to start a war.
+
+</Step>
+</Steps>
+
+## Building from source
+
+Only needed if you change the page or downloaded the source without `web/build`. Install [Node.js](https://nodejs.org) 24 and [pnpm](https://pnpm.io), then:
+
+```sh
+cd SY_Territories/web
+pnpm install
+pnpm build
+```
+
+`pnpm dev` opens the page in a browser with a test panel.

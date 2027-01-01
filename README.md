@@ -8,6 +8,7 @@ Documentation for SY FiveM resources, built with [Fumadocs](https://fumadocs.dev
 - `app/global.css`: the theme, primary colour #fd366e
 - `public/phone/`: the phone UI built with sample data, shown on the SmartPhone Live demo page
 - `public/hud/`: the same for SY Hud, with its pictures in `public/previews/hud/`
+- `public/previews/territories/`: the pictures of SY Territories, which has no live demo
 
 ## Add a resource
 

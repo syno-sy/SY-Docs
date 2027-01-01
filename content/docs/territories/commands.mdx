@@ -1,0 +1,49 @@
+---
+title: Commands and wars
+---
+
+## Commands
+
+Admin commands are for `group.admin`. `[zone]` and `[gang]` are the names from `shared/config.lua`, such as `eastv` and `tva`.
+
+| Command | Who | What it does |
+|---|---|---|
+| `/createwar` | Admins | Opens the form that starts a war. |
+| `/stopwar [zone]` | Admins | Ends the war in a zone. |
+| `/setterritory [zone] [gang] [influence]` | Admins | Sets the owner and influence of a zone. |
+| `/setwarglob [zone]` | Admins | Shows the blue border around a zone without a war. |
+| `/removewarglob [zone]` | Admins | Hides that border. |
+| `/setinfuipos` | Everyone | Moves and resizes the influence box. |
+| `/setwaruipos` | Everyone | Moves and resizes the war box. |
+
+## Start a war
+
+Type `/createwar`, pick the zone, the defending gang, the attacking gang and the time in minutes, then press **Start war**.
+
+<TerritoriesShot src="create-war" alt="The Create war form with zone, defender, attacker and war time" width={560} height={540} />
+
+1. **Countdown:** everyone in the zone, and the admin who started the war, sees it. Nobody is out yet.
+2. **War:** the timer starts. It turns red for the last 3 minutes.
+3. **End:** when the time is up, or an admin types `/stopwar`, the border and the war box disappear.
+
+<TerritoriesShot src="countdown" alt="The countdown: War starts in 7, East V, KVA vs TVA" width={440} height={290} />
+
+Each zone can have one war at a time. Gangs with `holdOnly`, such as the police, cannot take part.
+
+<Callout>
+The war itself does not pick a winner. The zone changes hands through [influence](/docs/territories#how-it-works), during a war as at any other time, and whoever holds it at the end keeps it.
+</Callout>
+
+A fighter who dies is taken off the count until they leave the zone and come back.
+
+## Move and resize the boxes
+
+Both boxes start at the bottom right. Each player can change that with `/setinfuipos` and `/setwaruipos`, also outside a zone:
+
+- **Move:** drag the box.
+- **Resize:** drag the white corner, from half to double size. **Reset Size** goes back to normal.
+- **Save:** press **Set Position**. `Esc` cancels.
+
+<TerritoriesShot src="position" alt="The war box in edit mode, with the Reset Size and Set Position buttons at the top right" />
+
+The choice is saved on the player's own computer.

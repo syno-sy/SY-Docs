@@ -1,0 +1,53 @@
+---
+title: SY Territories
+description: Gang zones, influence and wars for ESX, QBCore, Qbox and standalone servers.
+---
+
+<TerritoriesHero />
+
+<Cards>
+  <Card title="Download" href="https://github.com/syno-sy/SY_Territories/releases/latest/download/SY_Territories.zip" description="The latest release, as a zip from GitHub." />
+  <Card title="Installation" href="/docs/territories/installation" />
+  <Card title="Configuration" href="/docs/territories/configuration" />
+  <Card title="Commands and wars" href="/docs/territories/commands" />
+  <Card title="Connect other scripts" href="/docs/territories/integrations" />
+</Cards>
+
+## How it works
+
+Every zone has an **owner** and an **influence** from 0% to 100%. By default, this happens every 2 seconds:
+
+| Who has the most players in the zone | What happens |
+|---|---|
+| The owner | Influence goes up by 1%. |
+| Another gang | Influence goes down by 1%. At 0% that gang takes the zone. |
+| Nobody, or a tie | Nothing changes. |
+
+Only gangs that may fight are counted. Players without a gang, and gangs such as the police that only hold zones at the start, never change influence. This works with or without a war, and the owner is saved in the database.
+
+## What players see
+
+Inside a zone, a box shows its name, owner and influence in the gang's colour. During a war it changes to the war box, with the time left and the number of fighters on each side.
+
+<TerritoriesBoxes />
+
+## Features
+
+- **Frameworks:** ESX, QBCore, Qbox or standalone.
+- **Zones:** circles, turned boxes or free shapes, alone or combined.
+- **Map:** every zone is shown in the colour of its owner, and a blue border marks a zone at war.
+- **Wars:** an admin picks the zone, the two gangs and the time. A countdown gives both sides time to get ready.
+- **Starting owner:** police can hold every zone until a gang takes it.
+- **Player settings:** each player can move and resize both boxes.
+- **Exports:** other scripts can read zones, change owners, and start or stop wars.
+
+## Quick start
+
+```ini title="server.cfg"
+ensure oxmysql
+ensure ox_lib
+ensure es_extended # or qb-core, or qbx_core; leave out on a standalone server
+ensure SY_Territories
+```
+
+See [Installation](/docs/territories/installation) for the full steps.

@@ -1,0 +1,127 @@
+---
+title: Configuration
+---
+
+Everything a server owner can change is in `shared/config.lua`. Restart the resource after a change.
+
+<Callout>
+A restart ends every active war. Owners and influence are kept.
+</Callout>
+
+## General
+
+| Option | Default | What it does |
+|---|---|---|
+| `Config.Locale` | `"en"` | The language file from the `locales` folder. |
+| `Config.Framework` | `"esx"` | `"esx"`, `"qb"`, `"qbox"` or `"standalone"`. |
+| `Config.Glob` | `true` | Shows a blue border around a zone at war. |
+| `Config.WarCountdown` | `10` | Seconds before the war timer starts. `0` starts it right away. |
+| `Config.InfluenceTick` | `2000` | How often influence changes, in milliseconds. |
+| `Config.InfluenceGain` | `1` | Influence in % the owner gets back each time. |
+| `Config.InfluenceLoss` | `1` | Influence in % the owner loses each time. |
+| `Config.FightTime` | `720` | Optional. War length in seconds when another script starts a war without a time. |
+| `Config.Debug` | `false` | Optional. Draws every zone in the game, to check its place and size. |
+
+With these defaults, going from 100% to 0% takes 200 seconds.
+
+## Gangs
+
+```lua title="shared/config.lua"
+Config.Gangs = {
+    ["police"] = {
+        color = "blue",
+        label = "Police",
+        holdOnly = true,
+    },
+    ["tva"] = {
+        color = "red",
+        label = "TVA",
+    },
+}
+```
+
+| Field | What it does |
+|---|---|
+| `["tva"]` | The job name on ESX, the gang name on QBCore and Qbox. |
+| `color` | A name from `Config.BlipColorIDs` in the same file. Used on the map and in the boxes. |
+| `label` | The name players see. |
+| `holdOnly` | `true` for a group that only holds zones at the start, such as the police. It never fights, captures or gains influence, and its zones show **Free to take**. |
+
+## Zones
+
+```lua title="shared/config.lua"
+Config.Territories = {
+    ["eastv"] = {
+        label = "East V",
+        defaultGang = "police",
+        influence = 100.0,
+        areas = {
+            { coords = vector3(908.85, -142.15, 76.37), radius = 170.0 }
+        }
+    },
+}
+```
+
+| Field | What it does |
+|---|---|
+| `["eastv"]` | The name for commands and exports. Do not change it later: the owner is saved under it. |
+| `label` | The name players see. |
+| `defaultGang` | The first owner, a name from `Config.Gangs`. |
+| `influence` | The first influence, from 0 to 100. |
+| `areas` | One or more shapes that make up the zone. |
+
+<Callout>
+`defaultGang` and `influence` only count the first time a zone is loaded. After that the database is used, so change the owner with [`/setterritory`](/docs/territories/commands).
+</Callout>
+
+## Zone shapes
+
+<TerritoriesShapes />
+
+All sizes are in metres. One zone can have several shapes, also of different kinds, and they may overlap.
+
+<Tabs items={['Circle', 'Box', 'Free shape']}>
+<Tab value="Circle">
+
+```lua
+{ coords = vector3(908.85, -142.15, 76.37), radius = 170.0 }
+```
+
+</Tab>
+<Tab value="Box">
+
+```lua
+{ coords = vector3(1830.0, 3750.0, 35.0), size = vector3(460.0, 320.0, 80.0), rotation = 30.0 }
+```
+
+`coords` is the centre and `size` is width, length and height. `rotation` turns the box like a heading and can be left out.
+
+</Tab>
+<Tab value="Free shape">
+
+```lua
+{
+    points = {
+        vector3(1140.0, -290.0, 65.0),
+        vector3(1400.0, -600.0, 65.0),
+        vector3(1060.0, -810.0, 65.0),
+        vector3(950.0, -560.0, 65.0),
+    },
+    thickness = 120.0
+}
+```
+
+Three or more corners, in order around the edge, all with the same height. `thickness` is how high the zone is, half above and half below that height. It is 200 if left out.
+
+</Tab>
+</Tabs>
+
+Players above or below a box or free shape are not in the zone, so make it high enough for roofs and tunnels.
+
+### Draw a zone in the game
+
+`ox_lib` has a tool that writes the box or free shape for you:
+
+1. As an admin, type `/zone box` or `/zone poly`.
+2. Set the shape and its height, then save it in the `array` format.
+3. Copy the result from `created_zones.lua` in the `ox_lib` folder into `areas`.

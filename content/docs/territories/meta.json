@@ -1,0 +1,5 @@
+{
+  "title": "SY Territories",
+  "defaultOpen": true,
+  "pages": ["installation", "configuration", "commands", "integrations"]
+}

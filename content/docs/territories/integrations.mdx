@@ -1,0 +1,76 @@
+---
+title: Connect other scripts
+---
+
+Other scripts can read and change zones with exports. Zone and gang names are the ones from `shared/config.lua`.
+
+## Read zones
+
+These work on the client and the server:
+
+| Export | Returns |
+|---|---|
+| `GetZoneOwner(zone)` | The owner's gang name, or `nil`. |
+| `GetZoneInfluence(zone)` | The influence, from 0 to 100. |
+| `GetZoneData(zone)` | `{ gang, influence }`, or `nil`. |
+| `GetAllZones()` | The data of every zone, by zone name. |
+
+Only on the server:
+
+| Export | Returns |
+|---|---|
+| `GetZonesByGang(gang)` | Every zone the gang owns. |
+| `IsGangZoneOwner(zone, gang)` | `true` or `false`. |
+| `GetActiveFights()` | Every active war, by zone name. |
+| `GetZoneFight(zone)` | The war in one zone, or `nil`. |
+
+### Example: only for the owner
+
+Check on the server before you give anything away:
+
+```lua title="server"
+local zone = 'eastv'
+local gang = ESX.GetPlayerFromId(source).job.name -- QBCore and Qbox: Player.PlayerData.gang.name
+
+if exports.SY_Territories:IsGangZoneOwner(zone, gang) then
+    -- the player's gang owns East V
+end
+```
+
+## Change zones and wars
+
+Only on the server. Each returns `true` if it worked:
+
+| Export | What it does |
+|---|---|
+| `SetZoneOwner(zone, gang, influence)` | Sets the owner. Influence is 50 if left out. |
+| `AddZoneInfluence(zone, gang, amount)` | Adds to the zone's influence; a negative amount lowers it. If that brings another gang's zone to 0, `gang` takes it. |
+| `StartZoneWar(zone, defender, attacker, minutes)` | Starts a war. Without minutes it uses `Config.FightTime`, or 12 minutes. |
+| `StopZoneWar(zone)` | Ends the war. |
+
+```lua title="server"
+-- a finished drug sale weakens the gang that owns the zone
+exports.SY_Territories:AddZoneInfluence('eastv', 'kva', -5)
+
+exports.SY_Territories:StartZoneWar('eastv', 'tva', 'kva', 15)
+```
+
+## Player deaths
+
+The script hears about deaths from `esx:onPlayerDeath` on ESX, and from `hospital:server:SetLaststandStatus` on QBCore and Qbox. If your death script uses neither, tell it yourself:
+
+```lua title="server"
+TriggerEvent('SY_Territories:Server:OnPlayerDead', playerId)
+```
+
+## Standalone servers
+
+Without a framework, the script does not know who is in which gang. Return the gang name in `GetCorePlayerGang`:
+
+```lua title="modules/framework/server.lua"
+function GetCorePlayerGang(src)
+    return exports.my_gangs:GetGang(src) or "none" -- your own script
+end
+```
+
+Player deaths come from your own script too, see above.
