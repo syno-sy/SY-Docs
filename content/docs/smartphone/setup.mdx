@@ -70,7 +70,7 @@ Google results in the Browser: create a Programmable Search engine, put its id i
 
 ## Permissions
 
-Grant these ACEs in `server.cfg`. Framework admins get the ones set in `Config.FrameworkAdmin` without a grant (all four by default).
+Grant these ACEs in `server.cfg`. Framework admins get the ones listed in `Config.FrameworkAdmin` without a grant (every `sy_phone.*` one below, by default).
 
 | ACE | Allows |
 |---|---|
@@ -78,12 +78,25 @@ Grant these ACEs in `server.cfg`. Framework admins get the ones set in `Config.F
 | `sy_phone.events.create` | Creating events when `Config.Events.OnlyAdminCreateEvent` is on. |
 | `sy_phone.billing.admin` | The admin view of the Bills app. |
 | `sy_phone.news.publish` | Publishing in News without a reporter job, with `Config.News.AdminCanPost`. |
-| `chirp.verify` | Giving Chirp accounts a verified badge. |
+| `sy_phone.chirp.verify` | Giving Chirp accounts a verified badge. |
+| `loop.verify` | Giving Loop accounts a badge. Needs its own grant: framework admins do not get it automatically. |
 
 ```ini title="server.cfg"
 add_ace group.admin sy_phone.admin allow
-add_ace group.admin chirp.verify allow
+add_ace group.admin sy_phone.chirp.verify allow
+add_ace group.admin loop.verify allow
 ```
+
+## App Store apps
+
+These apps are installed from the App Store. Each creates its own tables (see [Database](/docs/smartphone/installation#database)) and needs `oxmysql`.
+
+| App | Before you use it |
+|---|---|
+| **Coinly** | Fictional coins only. Pick `bank` or `cash` in `Config.Coinly.Account`. To allow trading only at one place, set `Config.Coinly.Exchange.coords`. Back up `sy_phone_coinly_prices` and `sy_phone_coinly_ledger` together. |
+| **Taxi** | Needs OneSync. Drivers sit in an eligible car, choose **Earn with Taxi**, register the plate and go online; riders choose **Call a ride**. A restart cancels open rides and refunds them. |
+| **Parcel** | Needs OneSync and a supported inventory. Check the item ids in `Config.Parcel.Products` against your inventory before players order. Only spare phones without a number can be delivered. |
+| **Loop** | Short videos from the player's gallery, so it needs [camera uploads](#camera-uploads). Grant `loop.verify` to the players who hand out badges. |
 
 ## Commands and keys
 

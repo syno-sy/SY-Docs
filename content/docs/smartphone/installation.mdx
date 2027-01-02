@@ -92,7 +92,20 @@ Phone cases are on by default: add one item per colour listed in `Config.PhoneCa
 
 ### Database
 
-No SQL file to import. On first start the phone creates its own tables (all named `sy_…`) and adds any missing columns after an update. The database user that oxmysql uses needs the `CREATE` and `ALTER` rights.
+Choose how the phone's tables are made with `Config.AutoSql` in `config/Config.lua`.
+
+| `Config.AutoSql` | What happens |
+|---|---|
+| `true` (default) | Nothing to import. On every start the phone creates its tables (all named `sy_phone_…`) and adds columns that an update needs. The database user that oxmysql uses needs the `CREATE` and `ALTER` rights. |
+| `false` | The phone never changes your database structure. Import `sql.sql` from the resource folder before the first start. |
+
+```lua title="config/Config.lua"
+Config.AutoSql = true -- false: import sql.sql yourself
+```
+
+<Callout type="warning">
+`sql.sql` only creates tables that are missing, so it is safe to run again, but it does not add new columns to tables you already have. With `Config.AutoSql = false`, compare each update's `sql.sql` with your tables and add what is new. If you renamed a table in `Config.lua` (for example `Config.NotificationTableName`), rename it in `sql.sql` too.
+</Callout>
 
 On ESX, an existing phone number column on `users` is read from `Config.PhoneNumberColumn` (default `phone_number`).
 

@@ -42,7 +42,7 @@ The phone has four layers. Each one trusts only the layer below it.
 You need:
 
 - A FiveM server running `oxmysql`, `ox_lib` and one framework: ESX (`es_extended`), Qbox (`qbx_core`) or QBCore (`qb-core`), started before `ensure SY_SmartPhone`.
-- MariaDB or MySQL. The resource creates its own tables on start.
+- MariaDB or MySQL. The resource creates its own tables on start, or, with `Config.AutoSql = false`, you import `sql.sql`.
 - Node.js 24 and pnpm (the version is pinned in `web/package.json` under `packageManager`).
 - [Lua Language Server](https://github.com/LuaLS/lua-language-server) (the VS Code extension `sumneko.lua` ships it). The repository's `.luarc.json` configures it.
 - Optional: a Lua 5.4 interpreter, to run the tests in `tests/`.

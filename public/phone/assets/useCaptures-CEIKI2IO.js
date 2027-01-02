@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{a as t}from"./react-ChNVpGOP.js";import{d as n,s as r}from"./photosStore-BshUwIDK.js";var i=e(t(),1);function a(e=!1){return(0,i.useEffect)(()=>{r().catch(()=>{})},[]),n().media.filter(t=>t.source===`camera`&&(e||t.type===`image`))}export{a as t};

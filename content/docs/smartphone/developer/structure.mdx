@@ -14,7 +14,7 @@ description: What every folder and file is for, and the order FiveM loads them.
 | `BILLING.md` | The Bills app guide. |
 | `DEVELOPER.md` | The developer guide these pages are taken from. |
 | `.luarc.json` | Lua Language Server settings: Lua 5.4, the FiveM natives used as globals, and the folders it skips. |
-| `.gitignore` | Keeps editor folders and `server/config_local.json` out of git. |
+| `sql.sql` | Every table the phone uses, for servers with `Config.AutoSql = false` that import the database themselves. Update it when a table or column changes. |
 | `.vscode/settings.json` | Workspace editor settings. |
 | `.github/workflows/ci.yml` | Builds the UI on every push and pull request; on `main` publishes a GitHub release when the version goes up. |
 | `.github/workflows/update-deps.yml` | Scheduled dependency updates for the web UI. |
@@ -25,15 +25,18 @@ All of these are shared scripts: players download them. Initialize `Config` only
 
 | File | Settings |
 |---|---|
-| `Config.lua` | Creates `Config`. Framework, inventory, phone models and props, admin permissions (`Config.FrameworkAdmin`), housing, disabled apps. Holds the `---@field` list for every `Config` table. |
+| `Config.lua` | Creates `Config`. Framework, database setup (`Config.AutoSql`), inventory, phone models and props, admin permissions (`Config.FrameworkAdmin`), housing, disabled apps. Holds the `---@field` list for every `Config` table. |
 | `Phone.lua` | Device ownership, accounts, phone number format (`PhoneFormatType`, `PhoneNumberFormats`), default profile image, Face Pass, battery. The web build reads the avatar and number format from here, so rebuild the UI after changing them. |
 | `Apps.lua` | Job, Services, Clock, Health, Browser, Weather, Events, Calendar, Maps and Cards. |
 | `Social.lua` | Fetch, Shade, Huddle, Chirp and News. |
 | `Valet.lua` | Garage integration, delivery and fees. |
 | `Bank.lua` | Transfer limits and banking. |
+| `Coinly.lua` | The Coinly exchange: fees, spread, slippage, depth, trading halts, coins. |
+| `Taxi.lua` | Taxi fares, tiers, timeouts and local passenger stops. |
+| `Parcel.lua` | Parcel delivery points, products and order times. |
 | `Billing.lua` | Invoices, VAT, commissions, recurring taxes. |
 | `Media.lua` | Camera, uploads, video calls (TURN), voicemail, GIFs, music. |
-| `Notifications.lua` | Notification behaviour, custom ringtones and sounds. |
+| `Notifications.lua` | Notification behaviour, custom ringtones and sounds. The built-in tones are listed in `web/src/utils/tones.ts`. |
 | `Maintenance.lua` | Data cleanup and Discord log categories (`DiscordLogs.categories`). |
 | `Moderation.lua` | Word lists and per-app text filtering (`Config.FilterText`). Loads after Apps and Social. |
 | `CellTower.lua` | Signal strength, dead zones and tower positions. |
@@ -67,18 +70,18 @@ Loaded on the client and the server after `config/`, before everything else.
 | `gameTime.lua` | Sends the in-game clock to the UI. |
 | `sound.lua` | Plays phone sounds through the UI, and sounds from nearby phones. |
 | `widgets.lua` | Data for home-screen widgets. |
-| `apps/*.lua` | Client parts of apps that need the game: `camera` (scripted camera), `cards` (mugshot), `community` (activity profile), `framez`, `message` (inbox normalisation, attachments), `music`, `phone` (contacts and calls, 1,200+ lines), `photos`, `sparkd` (position sharing), `valet`, `bills`. |
+| `apps/*.lua` | Client parts of apps that need the game: `camera` (scripted camera), `cards` (mugshot), `community` (activity profile), `framez`, `message` (inbox normalisation, attachments), `music`, `phone` (contacts and calls, 1,200+ lines), `photos`, `sparkd` (position sharing), `valet`, `bills`, `coinly` (the exchange marker), `taxi` (driving and passengers), `parcel` (delivery point peds). |
 
 ## `server/`: authority
 
 | File | Purpose |
 |---|---|
-| `functions.lua` | The core: `Secrets`, phone data load and save, preference normalisation, notifications (`SendPhoneNotification`, `QueuePhoneNotification`), `PhoneLog`, `PhoneTextBlocked`, `PhoneText`, `HttpRequestAwait`, `UrlEncode`, `GetSourceByPhoneNumber`, SDrop (`CanShareWith`, `OfferSDrop`), `PhoneQuick`, `TooSoon`, `EnsureColumns`, `GetOwnPhoneKey`, `GetPhoneProfiles`, `IsCaptureUrl`, `CaptureList`, `PhoneCapture`, `PhoneAttachment`, and the `SySmartPhone.*` wrappers. Read its helper list in `AGENTS.md` before writing a new one. |
+| `functions.lua` | The core: `Secrets`, phone data load and save, preference normalisation, notifications (`SendPhoneNotification`, `QueuePhoneNotification`), `PhoneLog`, `PhoneTextBlocked`, `PhoneText`, `HttpRequestAwait`, `UrlEncode`, `GetSourceByPhoneNumber`, SDrop (`CanShareWith`, `OfferSDrop`), `PhoneQuick`, `TooSoon`, `PhoneSchema` (runs a `CREATE` or `ALTER TABLE` unless `Config.AutoSql` is off), `EnsureColumns`, `SocialUsername`, `GetOwnPhoneKey`, `GetPhoneProfiles`, `IsCaptureUrl`, `CaptureList`, `PhoneCapture`, `PhoneAttachment`, and the `SySmartPhone.*` wrappers. Read its helper list in `AGENTS.md` before writing a new one. |
 | `battery.lua` | The server owns the battery level: drains it, charges it, saves it. |
 | `browser.lua` | Browser work that needs a server key, such as Google search. |
 | `gif.lua` | GIF search for Messages (Tenor or Giphy), so the key stays on the server. |
 | `sound.lua` | Relays a phone sound to nearby players. |
-| `apps/*.lua` | One file per app with server logic: `bills`, `billingTaxes`, `camera`, `cards`, `chirp`, `events`, `fetch`, `framez`, `huddle`, `job`, `mail`, `message`, `music`, `news`, `notes`, `phone`, `photos`, `services`, `shade`, `sparkd`, `valet`, `voicememo`. Each creates its tables and registers its `lib.callback`s. |
+| `apps/*.lua` | One file per app with server logic: `bills`, `billingTaxes`, `camera`, `cards`, `chirp`, `coinly`, `events`, `fetch`, `framez`, `huddle`, `job`, `loop`, `mail`, `message`, `music`, `news`, `notes`, `parcel`, `phone`, `photos`, `services`, `shade`, `sparkd`, `taxi`, `valet`, `voicememo`. Each creates its tables through `PhoneSchema` and registers its `lib.callback`s. |
 
 ## `modules/`: bridges to other resources
 
@@ -128,9 +131,9 @@ lua tests/frameworks.lua
 | `postcss.config.cjs`, `postcss-phone-units.cjs` | Mantine's preset, and a plugin that scales plain `px` in app CSS to the phone's size. |
 | `AGENTS.md` | Web UI house rules: read before building a screen. |
 | `appstemplate.md` | Snippets for status bar colour per theme. |
-| `scripts/` | `icons.mjs` (`pnpm icons`), `store-shots.mjs` (`pnpm store-shots`), `release.mjs` (`pnpm release`), `release-version.mjs` (used by CI). |
+| `scripts/` | `icons.mjs` (`pnpm icons`), `store-shots.mjs` (`pnpm store-shots`), `release.mjs` (`pnpm release`), `release-version.mjs` (used by CI), `make-tones.mjs` (builds the built-in ringtones, alarm and message tones into `sounds/`). |
 | `img/` | `apps/prism`, `apps/frost`, `apps/onyx` (the three icon sets), `app_details/<app>/` (App Store screenshots), `backgrounds/` (wallpapers), `frames/` (phone frames and cases), `maps/`, `zoo/` (Dynamic Island animals), `CREDITS.txt`. |
-| `sounds/` | Ringtones, alerts and call tones. |
+| `sounds/` | Ringtones (`ring_*`), alarm sounds (`alarm_*`), message tones (`text_*`), alerts and call tones. |
 | `font/` | Roboto and Quicksand. |
 | `build/` | Build output. Do not edit it; it is regenerated. |
 
@@ -157,6 +160,7 @@ lua tests/frameworks.lua
 | `components/PhoneDrawer/` | `PhoneDrawer` bottom sheet and `useMountedSheet`. |
 | `components/GalleryPicker/` | Pick photos or videos from the gallery. |
 | `components/MediaGrid/` | Photo and video grids and previews. |
+| `components/PriceChart/` | Candle, line and sparkline price charts (Coinly). |
 | `components/ContactPicker/` | The Send Message sheet. |
 | `components/PaymentDrawer/` | Every payment confirmation. |
 | `components/Notifications/` | `NotificationCard` (banner and lock-screen styles) and `PhoneNotification`. |
@@ -169,7 +173,7 @@ lua tests/frameworks.lua
 | `hooks/` | `useNuiEvent` (listen to Lua), `useAppPoll` (poll while the app is in front), `useStackNav` (push and back inside an app), `useEscapeClose`, `usePhoneClipboard`, `usePhoneTime`, `useCameraFeed` (camera and uploads), `useVoiceRecorder`, `useStaffCall`, `useStatusBarStyle`. |
 | `stores/` | Small global stores: `phoneUiConfig` (all saved phone preferences), `photosStore`, `notifications`, `signal` (bars and which app each NUI callback belongs to), `battery`, `brightness`, `clock` (clock, stopwatch, timers), `nowPlaying`, `torch`, `islandFlash`, `lockScreen`, `messageUnread`, `missedCalls`, `phoneCase`, `phoneRotation`, `statusBar`, `wallpaper`, `darkOnly`. |
 | `theme/` | `theme.ts` (Mantine theme and radius tokens) and `inputs.module.css`. |
-| `utils/` | `fetchNui` (call Lua), `debugData` (fake Lua messages in the browser), `misc` (`isEnvBrowser`), `notify` (`notifyAction`), `phoneNumber` (formatting and input props), `timeAgo`, `demoUser` (demo people), `domImage` (screenshot an element), `gameCapture`, `cdn`, `lockClock`, `microphone`, `smoothWheel`, `tones`, `vibrate`, `wallpaperTone`. |
+| `utils/` | `fetchNui` (call Lua), `debugData` (fake Lua messages in the browser), `misc` (`isEnvBrowser`), `notify` (`notifyAction`), `phoneNumber` (formatting and input props), `timeAgo`, `demoUser` (demo people), `domImage` (screenshot an element), `gameCapture`, `cdn`, `lockClock`, `microphone`, `smoothWheel`, `tones` (`RINGTONES`, `TEXT_TONES`, `ALARM_TONES`), `vibrate`, `wallpaperTone`. |
 
 ### `web/src/components/Apps/`
 
@@ -187,6 +191,7 @@ Each app is a folder whose entry file is named in `DefaultPhoneData.json`. Apps 
 | `cards` | `Cards/` | `cards.lua` | ID, licences, business card, wallet passes. |
 | `chirp` | `Chirp/` | `chirp.lua` | Posts, replies, follows, DMs. |
 | `clock` | `Clock/` | none | `ClockRunner.tsx` rings alarms and timers while the app is closed. |
+| `coinly` | `Coinly/` | `coinly.lua` | Coin exchange: market, portfolio, activity; charts from `PriceChart`. |
 | `events` | `Events.tsx` | `events.lua` | |
 | `fetch` | `Fetch/` | `fetch.lua` | Marketplace listings. |
 | `framez` | `Framez/` | `framez.lua` | Photo social network with stories and live. |
@@ -194,18 +199,21 @@ Each app is a folder whose entry file is named in `DefaultPhoneData.json`. Apps 
 | `huddle` | `Huddle/` | `huddle.lua` | Community servers and channels. |
 | `homes` | `Homes/` | `modules/housing/` | |
 | `job` | `Job/` | `job.lua`, `modules/job/` | Job management for bosses. |
+| `loop` | `Loop/` | `loop.lua` | Short videos, follows, comments. |
 | `mail` | `Mail/` | `mail.lua` | |
 | `maps` | `Maps/` | none | |
 | `message` | `Message/` | `message.lua` | The biggest app: chats, groups, attachments, forwarding. |
 | `music` | `Music/` | `music.lua` | YouTube playback, nearby sharing. |
 | `news` | `News/` | `news.lua` | City news by reporters and admins. |
 | `notes` | `Notes/` | `notes.lua` | |
+| `parcel` | `Parcel/` | `parcel.lua` | Community orders, couriers and the Parcel wallet. |
 | `phone` | `Phone/` | `phone.lua` | Calls, contacts, voicemail, keypad; `Call/` holds the call screens. |
 | `photos` | `Photos/` | `photos.lua` | Library, albums, editor, video player. |
 | `services` | `Services/` | `services.lua` | Call police, EMS and other services. |
 | `settings` | `Settings/` | `server/functions.lua` | `SettingsList.tsx` holds the shared Settings rows; `modules/` has one folder per settings page. |
 | `shade` | `Shade/` | `shade.lua` | Anonymous group rooms. |
 | `sparkd` | `Sparkd/` | `sparkd.lua` | Dating app. |
+| `taxi` | `Taxi/` | `taxi.lua` | Rides and the driver portal (`Portal.tsx`). |
 | `valet` | `Valet/` | `valet.lua`, `modules/garage/` | |
 | `voicememo` | `VoiceMemos/` | `voicememo.lua` | |
 | `weather` | `Weather/` | `modules/weather/` | |

@@ -10,12 +10,15 @@ Every player downloads the files in `config/`. Never put an API key, token, pass
 
 | File | Settings |
 |---|---|
-| `Config.lua` | Framework, inventory, phone models, permissions, housing and disabled apps. Loads first. |
+| `Config.lua` | Framework, database setup, inventory, phone models, permissions, housing and disabled apps. Loads first. |
 | `Phone.lua` | Device ownership, accounts, number formats, profile images, Face Pass and battery. |
 | `Apps.lua` | Job, Services, Clock, Health, Browser, Weather, Events, Calendar, Maps and Cards. |
 | `Social.lua` | Fetch, Shade, Huddle, Chirp and News. |
 | `Valet.lua` | Garage integration, delivery and fees. |
 | `Bank.lua` | Transfer limits. |
+| `Coinly.lua` | The coin exchange: account, fees, spread, price moves, trade limits, transfers and an optional trading location. |
+| `Taxi.lua` | Ride fares, vehicle tiers, pickup range, timeouts and local passenger stops. |
+| `Parcel.lua` | Community deliveries: delivery points, products and price limits, claim time and order expiry. |
 | `Billing.lua` | Invoices, VAT, commissions and recurring taxes. |
 | `Media.lua` | Camera, uploads, video calls, voicemail, GIFs and music. |
 | `Notifications.lua` | Nearby ringing, custom ringtones and sound volumes. |
@@ -32,6 +35,7 @@ The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `
 | `Framework` | `'esx'` | `esx`, `qbcore` or `qbox`. |
 | `Locale` | `'en'` | `en`, `es`, `fr`, `de`, `bs`, `hu`, `pt-br` or `sv` (files in `locales/`). Players can change it in Settings > Language. |
 | `Currency` | `'$'` | Shown before every amount (Banking, Bills, Valet, wallet widget). |
+| `AutoSql` | `true` | The phone creates and updates its own tables on start. `false`: it never changes the database structure, and you import `sql.sql` (see [Database](/docs/smartphone/installation#database)). |
 | `Inventory` | `'auto'` | `auto`, `ox_inventory`, `codem-inventoryv2`, `qs-inventory`, `codem-inventory`, `tgiann-inventory`, `qb-inventory` or `framework`. |
 | `InventoryImages` | `''` | Item picture link with `%s` for the item name. Empty: the inventory's own image folder. |
 | `ItemName` | `'phone'` | Item that is the phone. |
@@ -86,8 +90,57 @@ The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `
 | `Fetch` | Buy-and-sell posts: post fee (500) plus VAT, categories, photos per post, cooldown, and days before a post expires (7). |
 | `Shade` | Anonymous rooms: rooms per phone (20) and message length (500). |
 | `Huddle` | Community servers: servers per account (25), channels (20) and roles (10) per server, message length (1,000). |
-| `Chirp` | Post length (280), accounts per phone (3) and how long a password reset code lasts (10 min). Verified badges need the `chirp.verify` ACE. |
+| `Chirp` | Post length (280), accounts per phone (3) and how long a password reset code lasts (10 min). Verified badges need the `sy_phone.chirp.verify` ACE. |
 | `News` | Jobs that publish (`reporter`), whether admins can publish too, photos per article, and the minutes between two breaking alerts. |
+
+## Coinly.lua
+
+A stock-style exchange for fictional coins. Prices move on a timer, and trading follows exchange rules.
+
+| Option | Default | What it does |
+|---|---|---|
+| `Account` | `'bank'` | Pays with `bank` or `cash`. Cash needs the owner's own phone. |
+| `UpdateInterval` | `5` | Minutes between price moves. |
+| `Retention` | `72` | Hours of price history to keep. |
+| `Fee` | `1.5` | Percent taken on every buy and sell. Transfers have no fee. |
+| `Spread` | `0.6` | Percent between the buy (ask) and sell (bid) price. |
+| `Slippage` | `1` | An order is refused if the price moved more than this percent past the quote the player saw. |
+| `Depth` | `250000` | Dollars of buying or selling that move the price by 1%. Buys push it up, sells push it down. |
+| `Halt` | 15% / 10 min | Pauses trading a coin that moved `move` percent within `minutes`. |
+| `MinTrade`, `MaxTrade` | `100`, `1000000` | Whole dollars per order. `MaxTrade = 0` removes the maximum. |
+| `Transfers` | `true` | Players can send coins to another phone number. |
+| `Exchange` | anywhere | Set `coords` to a `vector3` to allow trades only within `radius` of it, with a `blip` and `marker`. |
+| `Coins` | SYN, LSX, VNW | Each coin's name, colour, starting and lowest price, what players may do (`permissions`) and its weighted price moves (`changes`). Keep the ticker names once players hold coins. |
+
+Trades change the price in memory and the regular price tick saves it, so trading adds no extra database writes.
+
+## Taxi.lua
+
+| Option | Default | What it does |
+|---|---|---|
+| `BaseFare`, `PerKm` | `35`, `45` | The fare: a base plus a price per straight-line kilometre, paid up front. |
+| `MinDistance`, `MaxDistance` | 250 m, 15 km | Shortest and longest ride a player can ask for. |
+| `MaxPickupDistance` | `1000` | Furthest the pickup point may be from the rider when they call. |
+| `CallSeconds`, `PickupSeconds`, `TripSeconds` | 90 / 300 / 900 | How long a request waits for a driver, the driver has to pick up, and the ride may take. Cancelled and expired rides are refunded. |
+| `DriverGrace`, `ArrivalRadius` | 20 s, 25 m | Time a driver may leave the car, and how close to the destination the ride counts as arrived. |
+| `MaxCrashes`, `CrashDamage`, `MinHealth` | 5 / 45 / 350 | A hit that takes `CrashDamage` engine health counts as a crash. `MaxCrashes` crashes, or engine health under `MinHealth`, end the ride. A car under `MinHealth` cannot go online. |
+| `MaxTip` | `10000` | Largest tip after a ride. |
+| `Tiers`, `Models` | standard 1, premium 1.35, luxury 1.8 | Fare multiplier per tier, and which car models count as premium or luxury. |
+| `Blocked` | police, ambulance | Car models that cannot drive for Taxi. |
+| `Pedestrians`, `PedDelay`, `PedModel` | on, 45 s | Local passenger jobs for an online driver with no player request after `PedDelay` seconds. |
+| `Stops` | 6 places | Where local passengers want to go. |
+
+## Parcel.lua
+
+| Option | Default | What it does |
+|---|---|---|
+| `Radius` | `8` | Metres from a delivery point to deliver or pick up. |
+| `ClaimMinutes` | `20` | A courier's claim on an order ends after this long. |
+| `OpenOrderExpireHours` | `48` | An order nobody took expires and is refunded. |
+| `FinishedOrderDeleteDays` | `7` | Completed and cancelled orders are removed after this many days. |
+| `TransferLimit` | `100000` | Largest single deposit or withdrawal of the Parcel wallet. |
+| `Points` | 2 points | Delivery points: name, position, heading, and the ped and scenario standing there. Don't reorder them while orders are open. |
+| `Products` | phone, water, food, jewellery | Item `id` (with a `qb` override for QBCore), label, lowest and highest unit price, most per order, and `anonymous` for items ordered without a name. Match the ids to your inventory. |
 
 ## Valet.lua, Bank.lua and Billing.lua
 
@@ -116,7 +169,7 @@ The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `
 | Option | Default | What it does |
 |---|---|---|
 | `Notifications` | on, 10 m | Nearby ringing: `MaxDistance`, volume share and cap, ducking during calls, muffling in vehicles (`LowpassCutoff`), left/right panning. |
-| `CustomMp3` | `true` | Players can add ringtones from https MP3 links (Settings > Ringtones). |
+| `CustomMp3` | `true` | Players can add ringtones from https MP3 links (Settings > Ringtones). The built-in ringtones, alarm sounds and message tones are always there. |
 | `Sounds` | 0.5 / 0.25 | Volume of your own ringtone and the dial tone. |
 
 ## Maintenance.lua and Moderation.lua
@@ -126,7 +179,7 @@ The app list and App Store catalogue are in `config/DefaultPhoneData.json` and `
 | `Cleanup` | Deletes old notifications (30 days) and voicemails (off) on a timer. `0` keeps them. |
 | `DiscordLogs` | Turns logging on per category: `message`, `framez`, `sparkd`, `chirp`, `shade`, `huddle`, `bank`, `camera`, `valet`, `news`. Webhooks are convars. |
 | `BlackWords` | Words refused by the word filter. |
-| `FilterText` | Which apps use the word filter: Job, Events, Calendar, Messages, Mail, Services, Framez, Sparkd, Chirp, Shade, Huddle, Fetch and News. |
+| `FilterText` | Which apps use the word filter: Job, Events, Calendar, Messages, Mail, Services, Framez, Loop, Sparkd, Chirp, Shade, Huddle, Fetch and News. |
 
 ## CellTower.lua
 

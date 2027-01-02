@@ -13,7 +13,8 @@ description: Secrets, database, translations, exports and the coding rules a cha
 ## Database conventions
 
 - Name new tables `sy_phone_<app>_<thing>`, for example `sy_phone_news_articles`.
-- Create them in the app's server file with `CREATE TABLE IF NOT EXISTS ... DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`. Always state the collation.
+- Create them in the app's server file with `PhoneSchema([[CREATE TABLE IF NOT EXISTS ... CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci]])`. Always state the collation. `PhoneSchema` skips the statement when a server sets `Config.AutoSql = false`, so never call `MySQL.query` for a `CREATE` or `ALTER` directly.
+- Add every new table and column to `sql.sql` too, for the servers that import it.
 - Add columns to an existing table with `EnsureColumns(tableName, columns)`, never by editing the `CREATE` alone, so old databases get them too.
 - Use oxmysql's `MySQL.*.await` with `?` parameters. Never build SQL from player input. `SanitizeTableName` exists for configured table names.
 - Index the columns you filter by (usually the owner).
